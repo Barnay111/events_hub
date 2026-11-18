@@ -1,0 +1,362 @@
+import 'package:flutter/material.dart';
+
+class LocalizationService extends ChangeNotifier {
+  static final LocalizationService instance = LocalizationService._internal();
+
+  factory LocalizationService() {
+    return instance;
+  }
+
+  LocalizationService._internal();
+
+  String _currentLanguage = 'ru';
+
+  String get currentLanguage => _currentLanguage;
+
+  void setLanguage(String langCode) {
+    if (_currentLanguage != langCode) {
+      _currentLanguage = langCode;
+      notifyListeners();
+    }
+  }
+
+  static const Map<String, Map<String, String>> _translations = {
+    'ru': {
+      // Common & Nav
+      'app_title': 'Jiyn',
+      'city_kyzylorda': 'Кызылорда',
+      'nav_feed': 'Лента',
+      'nav_calendar': 'Календарь',
+      'nav_favorites': 'Избранное',
+      'nav_profile': 'Профиль',
+
+      // Feed Screen
+      'search_placeholder': 'Поиск событий, конкурсов, хакатонов...',
+      'cat_all': 'Все',
+      'cat_it': 'IT & Инновации',
+      'cat_edu': 'Образование',
+      'cat_biz': 'Бизнес',
+      'cat_sport': 'Спорт',
+      'cat_culture': 'Культура',
+      'cat_concerts': 'Концерты',
+      'cat_grants': 'Гранты',
+      'filter_free': 'Бесплатно',
+      'filter_open': 'Открыта регистрация',
+      'filter_prizes': 'С призами',
+      'banner_top': '🔥 TOP',
+      'banner_title': 'Kyzylorda Hackathon 2026',
+      'banner_desc': 'Главное событие года для разработчиков и дизайнеров Кызылорды',
+      'banner_prize_pool': 'Призовой фонд',
+      'banner_details_btn': 'Подробнее о хакатоне',
+      'feed_title': 'Все возможности и события',
+      'feed_subtitle': 'Актуальные мероприятия в вашем городе',
+      'organizer_badge': 'Организатор',
+      'price_free': 'Бесплатно',
+      'price_paid': 'Платно',
+
+      // Event Details Screen
+      'status_reg_open': 'Регистрация открыта',
+      'share': 'Поделиться',
+      'bookmark': 'В избранное',
+      'verified': 'Верифицирован',
+      'prize_pool': 'Призовой фонд',
+      'certificate': 'Сертификат',
+      'cert_all': 'Выдается всем',
+      'team': 'Команда',
+      'team_size': '2 - 4 человека',
+      'deadline': 'Дедлайн',
+      'deadline_date': '15 Октября, 23:59',
+      'location': 'Место проведения',
+      'build_route': 'Маршрут',
+      'tab_desc': 'Описание',
+      'tab_rules': 'Регламент & Требования',
+      'rules_title': 'Условия участия и критерии оценки:',
+      'rules_item1': '• Возраст участников: от 16 до 35 лет',
+      'rules_item2': '• Прототип должен быть создан во время хакатона',
+      'rules_item3': '• Оценка: Техническая сложность, UX/UI, Бизнес-потенциал',
+      'register_now': 'Зарегистрироваться',
+      'already_registered': 'Вы зарегистрированы!',
+
+      // Calendar Screen
+      'calendar_header': 'КАЛЕНДАРЬ СОБЫТИЙ',
+      'month_may': 'Октябрь 2026',
+      'month_short': 'ОКТ',
+      'month_genitive': 'Октября 2026',
+      'events_count': 'события(ий)',
+      'no_events_day': 'На этот день нет запланированных событий',
+      'create_hint': 'Вы можете создать своё мероприятие через кабинет организатора',
+
+      // Favorites Screen
+      'fav_header': 'ИЗБРАННОЕ',
+      'fav_saved': 'Сохраненных событий',
+      'fav_empty': 'Список избранного пуст',
+      'fav_empty_sub': 'Нажмите на иконку закладки в ленте, чтобы сохранить мероприятие',
+
+      // Profile Screen
+      'profile_role_user': 'Участник',
+      'profile_role_org': 'Организатор',
+      'stat_attended': 'Посещено',
+      'stat_saved': 'В избранном',
+      'stat_my_events': 'Мои события',
+      'org_cabinet': 'Кабинет организатора',
+      'create_event_btn': '+ Создать мероприятие',
+      'status_published': 'Опубликовано',
+      'status_moderation': 'На модерации',
+      'settings_app': 'Настройки приложения',
+      'app_language': 'Язык приложения',
+      'notifications': 'Уведомления',
+      'push_desc': 'Push-уведомления за 24 ч до хакатона',
+      'security': 'Безопасность',
+      'change_password': 'Сменить пароль & JWT сессии',
+      'logout': 'Выйти из аккаунта',
+      'logout_toast': 'Выход из аккаунта выполнен',
+      'logout_confirm_title': 'Выход из аккаунта',
+      'logout_confirm_message': 'Вы уверены, что хотите выйти из учетной записи?',
+      'logout_confirm_btn': 'Выйти',
+
+      // Create Event Dialog
+      'modal_title': 'Создать мероприятие',
+      'event_title_hint': 'Название (например: Hackathon Kyzylorda 2026)',
+      'event_desc_hint': 'Полное описание мероприятия и регламент...',
+      'event_category_label': 'КАТЕГОРИЯ И ФОРМАТ',
+      'event_location_label': 'МЕСТО ПРОВЕДЕНИЯ',
+      'event_options_label': 'ОПЦИИ И УСЛОВИЯ',
+      'format_offline': 'Офлайн',
+      'format_online': 'Онлайн',
+      'format_hybrid': 'Гибрид',
+      'option_free': 'Бесплатное участие',
+      'option_cert': 'Выдача сертификатов',
+      'option_prize': 'Призовой фонд',
+      'prize_hint': 'Размер призового фонда (например: 3 500 000 ₸)',
+      'btn_cancel': 'Отмена',
+      'btn_submit': 'Отправить на модерацию',
+      'toast_created': '🎉 Мероприятие создано и отправлено на модерацию!',
+    },
+    'kk': {
+      // Common & Nav
+      'app_title': 'Jiyn',
+      'city_kyzylorda': 'Қызылорда',
+      'nav_feed': 'Таспа',
+      'nav_calendar': 'Күнтізбе',
+      'nav_favorites': 'Тандаулылар',
+      'nav_profile': 'Профиль',
+
+      // Feed Screen
+      'search_placeholder': 'Іс-шараларды, конкурстарды, хакатондарды іздеу...',
+      'cat_all': 'Барлығы',
+      'cat_it': 'IT және Инновациялар',
+      'cat_edu': 'Білім мен Ғылым',
+      'cat_biz': 'Бизнес',
+      'cat_sport': 'Спорт',
+      'cat_culture': 'Мәдениет',
+      'cat_concerts': 'Концерттер',
+      'cat_grants': 'Гранттар',
+      'filter_free': 'Тегін',
+      'filter_open': 'Тіркелу ашық',
+      'filter_prizes': 'Жүлделі',
+      'banner_top': '🔥 TOP',
+      'banner_title': 'Kyzylorda Hackathon 2026',
+      'banner_desc': 'Қызылорда әзірлеушілері мен дизайнерлерінің басты оқиғасы',
+      'banner_prize_pool': 'Жүлде қоры',
+      'banner_details_btn': 'Толығырақ білу',
+      'feed_title': 'Барлық мүмкіндіктер мен шаралар',
+      'feed_subtitle': 'Қалаңыздағы өзекті іс-шаралар',
+      'organizer_badge': 'Ұйымдастырушы',
+      'price_free': 'Тегін',
+      'price_paid': 'Ақылы',
+
+      // Event Details Screen
+      'status_reg_open': 'Тіркелу ашық',
+      'share': 'Бөлісу',
+      'bookmark': 'Тандаулыларға',
+      'verified': 'Верификацияланған',
+      'prize_pool': 'Жүлде қоры',
+      'certificate': 'Сертификат',
+      'cert_all': 'Барлығына беріледі',
+      'team': 'Команда',
+      'team_size': '2 - 4 адам',
+      'deadline': 'Соңғы мерзім',
+      'deadline_date': '15 Қазан, 23:59',
+      'location': 'Өткізілетін орны',
+      'build_route': 'Маршрут',
+      'tab_desc': 'Сипаттамасы',
+      'tab_rules': 'Регламент және Талаптар',
+      'rules_title': 'Қатысу шарттары мен бағалау критерийлері:',
+      'rules_item1': '• Қатысушылардың жасы: 16-дан 35 жасқа дейін',
+      'rules_item2': '• Прототип хакатон барысында жасалуы тиіс',
+      'rules_item3': '• Бағалау: Техникалық күрделілік, UX/UI, Бизнес-потенциал',
+      'register_now': 'Тіркелу',
+      'already_registered': 'Сіз тіркелдіңіз!',
+
+      // Calendar Screen
+      'calendar_header': 'ІС-ШАРАЛАР КҮНТІЗБЕСІ',
+      'month_may': 'Қазан 2026',
+      'month_short': 'ҚАЗ',
+      'month_genitive': 'Қазан 2026',
+      'events_count': 'оқиға',
+      'no_events_day': 'Бұл күнге жоспарланған іс-шаралар жоқ',
+      'create_hint': 'Ұйымдастырушы кабинеті арқылы өз шараңызды жариялай аласыз',
+
+      // Favorites Screen
+      'fav_header': 'ТАНДАУЛЫЛАР',
+      'fav_saved': 'Сонғы сақталған оқиғалар',
+      'fav_empty': 'Тандаулылар тізімі бос',
+      'fav_empty_sub': 'Шараны сақтау үшін таспадағы бетбелгі белгішесін басыңыз',
+
+      // Profile Screen
+      'profile_role_user': 'Қатысушы',
+      'profile_role_org': 'Ұйымдастырушы',
+      'stat_attended': 'Қатысқандары',
+      'stat_saved': 'Тандаулыда',
+      'stat_my_events': 'Менің шараларым',
+      'org_cabinet': 'Ұйымдастырушы кабинеті',
+      'create_event_btn': '+ Іс-шара құру',
+      'status_published': 'Жарияланды',
+      'status_moderation': 'Модерацияда',
+      'settings_app': 'Қосымша баптаулары',
+      'app_language': 'Қосымша тілі',
+      'notifications': 'Хабарландырулар',
+      'push_desc': 'Хакатонға 24 сағат қалғанда Push-хабарлама',
+      'security': 'Қауіпсіздік',
+      'change_password': 'Құпия сөзді өзгерту және JWT сессиялары',
+      'logout': 'Аккаунттан шығу',
+      'logout_toast': 'Аккаунттан шығу орындалды',
+      'logout_confirm_title': 'Аккаунттан шығу',
+      'logout_confirm_message': 'Шынымен аккаунтыңыздан шыққыңыз келе ме?',
+      'logout_confirm_btn': 'Шығу',
+
+      // Create Event Dialog
+      'modal_title': 'Іс-шара жасау',
+      'event_title_hint': 'Атауы (мысалы: Hackathon Kyzylorda 2026)',
+      'event_desc_hint': 'Толық сипаттамасы мен регламенті...',
+      'event_category_label': 'КАТЕГОРИЯ ЖӘНЕ ФОРМАТ',
+      'event_location_label': 'ӨТКІЗІЛЕТІН ОРНЫ',
+      'event_options_label': 'ОПЦИЯЛАР ЖӘНЕ ШАРТТАР',
+      'format_offline': 'Офлайн',
+      'format_online': 'Онлайн',
+      'format_hybrid': 'Гибрид',
+      'option_free': 'Тегін қатысу',
+      'option_cert': 'Сертификаттар беру',
+      'option_prize': 'Жүлде қоры',
+      'prize_hint': 'Жүлде қорының мөлшері (мысалы: 3 500 000 ₸)',
+      'btn_cancel': 'Бас тарту',
+      'btn_submit': 'Модерацияға жіберу',
+      'toast_created': '🎉 Іс-шара жасалды және модерацияға жіберілді!',
+    },
+    'en': {
+      // Common & Nav
+      'app_title': 'Jiyn',
+      'city_kyzylorda': 'Kyzylorda',
+      'nav_feed': 'Feed',
+      'nav_calendar': 'Calendar',
+      'nav_favorites': 'Favorites',
+      'nav_profile': 'Profile',
+
+      // Feed Screen
+      'search_placeholder': 'Search events, contests, hackathons...',
+      'cat_all': 'All',
+      'cat_it': 'IT & Innovation',
+      'cat_edu': 'Education',
+      'cat_biz': 'Business',
+      'cat_sport': 'Sports',
+      'cat_culture': 'Culture',
+      'cat_concerts': 'Concerts',
+      'cat_grants': 'Grants',
+      'filter_free': 'Free',
+      'filter_open': 'Registration Open',
+      'filter_prizes': 'With Prizes',
+      'banner_top': '🔥 TOP',
+      'banner_title': 'Kyzylorda Hackathon 2026',
+      'banner_desc': 'The flagship event of the year for developers & designers in Kyzylorda',
+      'banner_prize_pool': 'Prize Pool',
+      'banner_details_btn': 'Learn More',
+      'feed_title': 'All Opportunities & Events',
+      'feed_subtitle': 'Latest upcoming events in your city',
+      'organizer_badge': 'Organizer',
+      'price_free': 'Free',
+      'price_paid': 'Paid',
+
+      // Event Details Screen
+      'status_reg_open': 'Registration Open',
+      'share': 'Share',
+      'bookmark': 'Save',
+      'verified': 'Verified',
+      'prize_pool': 'Prize Pool',
+      'certificate': 'Certificate',
+      'cert_all': 'Issued to all',
+      'team': 'Team',
+      'team_size': '2 - 4 people',
+      'deadline': 'Deadline',
+      'deadline_date': 'October 15, 23:59',
+      'location': 'Location',
+      'build_route': 'Directions',
+      'tab_desc': 'Description',
+      'tab_rules': 'Rules & Requirements',
+      'rules_title': 'Terms of participation and evaluation criteria:',
+      'rules_item1': '• Participant age: 16 to 35 years old',
+      'rules_item2': '• Prototype must be created during the hackathon',
+      'rules_item3': '• Evaluation: Technical complexity, UX/UI, Business potential',
+      'register_now': 'Register Now',
+      'already_registered': 'You are Registered!',
+
+      // Calendar Screen
+      'calendar_header': 'EVENTS CALENDAR',
+      'month_may': 'October 2026',
+      'month_short': 'OCT',
+      'month_genitive': 'October 2026',
+      'events_count': 'event(s)',
+      'no_events_day': 'No events scheduled for this day',
+      'create_hint': 'You can publish your own event via the organizer cabinet',
+
+      // Favorites Screen
+      'fav_header': 'FAVORITES',
+      'fav_saved': 'Saved Events',
+      'fav_empty': 'Your favorites list is empty',
+      'fav_empty_sub': 'Tap the bookmark icon in the feed to save an event',
+
+      // Profile Screen
+      'profile_role_user': 'Participant',
+      'profile_role_org': 'Organizer',
+      'stat_attended': 'Attended',
+      'stat_saved': 'Saved',
+      'stat_my_events': 'My Events',
+      'org_cabinet': 'Organizer Cabinet',
+      'create_event_btn': '+ Create Event',
+      'status_published': 'Published',
+      'status_moderation': 'In Moderation',
+      'settings_app': 'App Settings',
+      'app_language': 'App Language',
+      'notifications': 'Notifications',
+      'push_desc': 'Push notifications 24 hours before hackathons',
+      'security': 'Security',
+      'change_password': 'Change Password & JWT Sessions',
+      'logout': 'Log Out',
+      'logout_toast': 'Successfully logged out',
+      'logout_confirm_title': 'Sign Out',
+      'logout_confirm_message': 'Are you sure you want to sign out of your account?',
+      'logout_confirm_btn': 'Sign Out',
+
+      // Create Event Dialog
+      'modal_title': 'Create Event',
+      'event_title_hint': 'Title (e.g. Hackathon Kyzylorda 2026)',
+      'event_desc_hint': 'Full event description and regulations...',
+      'event_category_label': 'CATEGORY & FORMAT',
+      'event_location_label': 'LOCATION',
+      'event_options_label': 'OPTIONS & CONDITIONS',
+      'format_offline': 'Offline',
+      'format_online': 'Online',
+      'format_hybrid': 'Hybrid',
+      'option_free': 'Free participation',
+      'option_cert': 'Certificates issued',
+      'option_prize': 'Prize pool',
+      'prize_hint': 'Prize pool amount (e.g. 3,500,000 ₸)',
+      'btn_cancel': 'Cancel',
+      'btn_submit': 'Submit for Moderation',
+      'toast_created': '🎉 Event created and submitted for moderation!',
+    },
+  };
+
+  String tr(String key) {
+    return _translations[_currentLanguage]?[key] ?? _translations['ru']?[key] ?? key;
+  }
+}

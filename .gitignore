@@ -1,0 +1,16 @@
+# OS / IDE
+.DS_Store
+.idea/
+*.iml
+.vscode/
+
+# Env
+.env
+.env.local
+
+# Backend (Maven)
+backend/target/
+
+# Mobile (Flutter) — see also mobile/.gitignore
+mobile/build/
+mobile/.dart_tool/
