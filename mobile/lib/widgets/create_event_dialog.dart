@@ -21,7 +21,7 @@ class _CreateEventModalState extends State<CreateEventModal> {
   final _priceController = TextEditingController();
   final _imageController = TextEditingController(text: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=800');
 
-  DateTime _selectedDate = DateTime(2026, 10, 24);
+  DateTime _selectedDate = DateUtils.dateOnly(DateTime.now()).add(const Duration(days: 7));
   TimeOfDay _selectedTime = const TimeOfDay(hour: 19, minute: 0);
 
   String selectedCategory = 'Концерты';
@@ -69,7 +69,7 @@ class _CreateEventModalState extends State<CreateEventModal> {
     final picked = await showDatePicker(
       context: context,
       initialDate: _selectedDate,
-      firstDate: DateTime(2024),
+      firstDate: DateUtils.dateOnly(DateTime.now()),
       lastDate: DateTime(2035),
       locale: const Locale('ru', 'RU'),
       helpText: 'Выберите дату мероприятия',
@@ -171,10 +171,7 @@ class _CreateEventModalState extends State<CreateEventModal> {
           ? _locationController.text.trim()
           : 'Өнер орталығы, ул. Султана Бейбарыса 10а',
       format: selectedFormat,
-      dates: _formatDate(_selectedDate),
-      time: _formatTime(_selectedTime),
-      deadline: 'Регистрация открыта',
-      daysLeft: 'Регистрация открыта',
+      startAt: DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day, _selectedTime.hour, _selectedTime.minute),
       price: isFree ? 'Бесплатно' : (_priceController.text.trim().isNotEmpty ? '${_priceController.text.trim()} ₸' : 'от 2 000 ₸'),
       isFree: isFree,
       hasCertificate: hasCertificate,

@@ -1,4 +1,4 @@
-package kz.eventhub.mobile
+package kz.tolqyn.app
 
 import io.flutter.embedding.android.FlutterActivity
 

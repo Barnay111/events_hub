@@ -34,7 +34,13 @@ class _FeedScreenState extends State<FeedScreen> {
   ];
 
   List<EventItem> get filteredEvents {
-    return MockDataService.feedEvents.where((event) {
+    final upcoming = MockDataService.feedEvents.where((event) => !event.hasEnded).toList()
+      ..sort((a, b) {
+        if (a.startAt == null) return 1;
+        if (b.startAt == null) return -1;
+        return a.startAt!.compareTo(b.startAt!);
+      });
+    return upcoming.where((event) {
       // 1. Search Query Filter
       if (searchQuery.trim().isNotEmpty) {
         final q = searchQuery.trim().toLowerCase();
@@ -127,7 +133,7 @@ class _FeedScreenState extends State<FeedScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text(
-                              'JIYN',
+                              'TOLQYN',
                               style: TextStyle(
                                 color: AppColors.textMuted,
                                 fontSize: 11,
@@ -432,7 +438,7 @@ class _FeedScreenState extends State<FeedScreen> {
                                           const SizedBox(width: 4),
                                           Expanded(
                                             child: Text(
-                                              MockDataService.featuredEvent.daysLeft,
+                                              MockDataService.featuredEvent.registrationCountdown,
                                               style: const TextStyle(
                                                 color: AppColors.emerald,
                                                 fontSize: 11,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'screens/main_layout.dart';
+import 'services/clock_service.dart';
 import 'theme/app_theme.dart';
 
 void main() {
@@ -14,6 +15,7 @@ void main() {
       systemNavigationBarIconBrightness: Brightness.light,
     ),
   );
+  ClockService.instance.start();
   runApp(const EventHubApp());
 }
 
@@ -23,7 +25,7 @@ class EventHubApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Jiyn',
+      title: 'Tolqyn',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.darkTheme,
       localizationsDelegates: const [

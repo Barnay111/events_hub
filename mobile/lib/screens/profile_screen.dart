@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../services/api_service.dart';
 import '../services/localization_service.dart';
 import '../services/mock_data.dart';
 import '../theme/app_theme.dart';
@@ -67,7 +69,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            'JIYN',
+                            'TOLQYN',
                             style: TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1.5),
                           ),
                           const CitySelectorDropdown(),
@@ -640,6 +642,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
 
+              const SizedBox(height: 24),
+
+              // Legal: required for App Store / Google Play review
+              Text(loc.tr('legal_section').toUpperCase(), style: const TextStyle(color: AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 1.1)),
+              const SizedBox(height: 10),
+              _buildLinkRow(Icons.privacy_tip_outlined, loc.tr('privacy_policy'), () => _openUrl(ApiService.privacyPolicyUrl)),
+              const SizedBox(height: 10),
+              _buildLinkRow(Icons.description_outlined, loc.tr('terms_of_use'), () => _openUrl(ApiService.termsUrl)),
+              const SizedBox(height: 10),
+              _buildLinkRow(Icons.person_remove_outlined, loc.tr('delete_account'), () => _showDeleteAccountDialog(context), destructive: true),
+
               const SizedBox(height: 16),
 
               // Logout Button (Red Tinted Container)
@@ -674,6 +687,64 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
       },
+    );
+  }
+
+  Widget _buildLinkRow(IconData icon, String title, VoidCallback onTap, {bool destructive = false}) {
+    final color = destructive ? const Color(0xFFF87171) : Colors.white;
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.card,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.cardBorder),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: destructive ? color : AppColors.textMuted, size: 18),
+            const SizedBox(width: 10),
+            Expanded(child: Text(title, style: TextStyle(color: color, fontWeight: FontWeight.w500, fontSize: 14))),
+            const Icon(Icons.chevron_right, color: AppColors.textMuted, size: 18),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openUrl(String url) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    if (!ok) {
+      messenger.showSnackBar(SnackBar(content: Text(LocalizationService.instance.tr('link_open_error'))));
+    }
+  }
+
+  void _showDeleteAccountDialog(BuildContext context) {
+    final loc = LocalizationService.instance;
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: Text(loc.tr('delete_account_title'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        content: Text(loc.tr('delete_account_message'), style: const TextStyle(color: AppColors.textSecondary, fontSize: 14)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(loc.tr('btn_cancel'), style: const TextStyle(color: AppColors.textMuted)),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              _openUrl(ApiService.deleteAccountUrl);
+            },
+            child: Text(loc.tr('delete_account_btn'), style: const TextStyle(color: Color(0xFFF87171), fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
     );
   }
 

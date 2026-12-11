@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/event.dart';
+import '../services/clock_service.dart';
 import '../services/localization_service.dart';
 import '../theme/app_theme.dart';
 import 'calendar_screen.dart';
@@ -33,6 +34,14 @@ class _MainLayoutState extends State<MainLayout> {
 
   @override
   Widget build(BuildContext context) {
+    // каждую минуту перестраиваем экраны, чтобы «Через 3 дня» / «Сегодня в 19:00» шли в ногу со временем
+    return AnimatedBuilder(
+      animation: ClockService.instance,
+      builder: (context, _) => _buildContent(context),
+    );
+  }
+
+  Widget _buildContent(BuildContext context) {
     if (_selectedEvent != null) {
       return EventDetailsScreen(
         event: _selectedEvent!,

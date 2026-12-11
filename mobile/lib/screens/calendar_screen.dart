@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../models/event.dart';
 import '../services/localization_service.dart';
+import '../services/api_service.dart';
+import '../services/clock_service.dart';
 import '../services/mock_data.dart';
 import '../theme/app_theme.dart';
 import '../widgets/language_selector.dart';
@@ -15,34 +17,97 @@ class CalendarScreen extends StatefulWidget {
 }
 
 class _CalendarScreenState extends State<CalendarScreen> {
+  static const int _daysAhead = 30;
+
   late DateTime today;
   late List<DateTime> days;
   late DateTime selectedDate;
 
+  Map<DateTime, List<EventItem>> _eventsByDay = {};
+  bool _loading = true;
+  bool _hasError = false;
+
   @override
   void initState() {
     super.initState();
-    final now = DateTime.now();
-    today = DateTime(now.year, now.month, 9);
-    days = List.generate(30, (index) => today.add(Duration(days: index)));
+    _resetDays();
     selectedDate = today;
+    ClockService.instance.addListener(_onClockTick);
+    _loadEvents();
   }
 
-  List<EventItem> _getEventsForDate(DateTime date) {
-    final day = date.day;
-    return MockDataService.feedEvents.where((event) {
-      if (day == 9) return event.id == 'mouldir-mahabat-1';
-      if (day == 18 || day == 19) return event.id == 'kz-982';
-      if (day == 21) return event.id == 'oner-kyrandary-1';
-      if (day == 22) return event.id == 'sport-marathon-1';
-      if (day == 24) return event.id == 'bekezhanov-theatre-2';
-      if (day == 25) return event.id == 'jas-start-1';
-      if (day == 28) return event.id == 'syr-sazy-3' || event.id == 'spring-boot-2';
-      if (day == 29) return event.id == 'sport-chess-2';
-      if (day == 30) return event.id == 'robofest-4';
-      return false;
-    }).toList();
+  @override
+  void dispose() {
+    ClockService.instance.removeListener(_onClockTick);
+    super.dispose();
   }
+
+  void _resetDays() {
+    today = ClockService.instance.today;
+    days = List.generate(_daysAhead, (index) => DateUtils.addDaysToDate(today, index));
+  }
+
+  /// Наступили новые сутки — сдвигаем ленту дат и перезагружаем события.
+  void _onClockTick() {
+    if (ClockService.instance.today == today) return;
+    setState(() {
+      _resetDays();
+      if (selectedDate.isBefore(today)) selectedDate = today;
+    });
+    _loadEvents();
+  }
+
+  Future<void> _loadEvents() async {
+    setState(() {
+      _loading = true;
+      _hasError = false;
+    });
+    try {
+      final rangeEnd = DateUtils.addDaysToDate(today, _daysAhead);
+      final events = await ApiService.instance.fetchEventsInRange(today, rangeEnd);
+      if (!mounted) return;
+      setState(() {
+        _eventsByDay = _groupByDay(events, rangeEnd);
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      // сервер недоступен — показываем демо-события, их даты отсчитываются от сегодняшнего дня
+      final rangeEnd = DateUtils.addDaysToDate(today, _daysAhead);
+      final demo = [MockDataService.featuredEvent, ...MockDataService.feedEvents]
+          .where((e) => e.startAt != null && e.startAt!.isBefore(rangeEnd))
+          .toList();
+      setState(() {
+        _eventsByDay = _groupByDay(demo, rangeEnd);
+        _loading = false;
+        _hasError = demo.isEmpty;
+      });
+    }
+  }
+
+  /// Places each event on every local day from its start to its end (multi-day events
+  /// such as hackathons show up on each day), clipped to the visible range
+  /// (ongoing events that started before today appear from today on).
+  Map<DateTime, List<EventItem>> _groupByDay(List<EventItem> events, DateTime rangeEnd) {
+    final map = <DateTime, List<EventItem>>{};
+    for (final event in events) {
+      final start = event.startAt;
+      if (start == null) continue;
+      var firstDay = DateUtils.dateOnly(start);
+      if (firstDay.isBefore(today)) firstDay = today;
+      final end = event.endAt;
+      var lastDay = end != null && end.isAfter(start) ? DateUtils.dateOnly(end) : firstDay;
+      if (!lastDay.isBefore(rangeEnd)) lastDay = DateUtils.addDaysToDate(rangeEnd, -1);
+
+      for (var day = firstDay; !day.isAfter(lastDay); day = DateUtils.addDaysToDate(day, 1)) {
+        map.putIfAbsent(day, () => []).add(event);
+      }
+    }
+    return map;
+  }
+
+  List<EventItem> _getEventsForDate(DateTime date) =>
+      _eventsByDay[DateUtils.dateOnly(date)] ?? const [];
 
   bool _isSameDay(DateTime a, DateTime b) {
     return a.year == b.year && a.month == b.month && a.day == b.day;
@@ -221,51 +286,40 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
                 // Timeline Events List
                 Expanded(
-                  child: dayEvents.isNotEmpty
-                      ? ListView.builder(
-                          physics: const BouncingScrollPhysics(),
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                          itemCount: dayEvents.length,
-                          itemBuilder: (context, index) {
-                            final event = dayEvents[index];
-                            return _buildTimelineCard(
-                              time: event.time.isNotEmpty ? event.time : '10:00',
-                              event: event,
-                              onTap: () => widget.onEventSelected(event),
-                            );
-                          },
-                        )
-                      : ListView(
-                          physics: const BouncingScrollPhysics(),
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                          children: [
-                            Container(
-                              margin: const EdgeInsets.only(top: 40),
-                              padding: const EdgeInsets.all(24),
-                              decoration: BoxDecoration(
-                                color: AppColors.card,
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: AppColors.cardBorder),
-                              ),
-                              child: Column(
-                                children: [
-                                  const Icon(Icons.event_available_outlined, color: AppColors.textMuted, size: 48),
-                                  const SizedBox(height: 12),
-                                  Text(
-                                    loc.tr('no_events_day'),
-                                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
-                                    textAlign: TextAlign.center,
+                  child: _loading
+                      ? const Center(child: CircularProgressIndicator(color: AppColors.primaryLight))
+                      : RefreshIndicator(
+                          onRefresh: _loadEvents,
+                          color: AppColors.primaryLight,
+                          child: _hasError
+                              ? _buildMessageList(
+                                  icon: Icons.cloud_off_outlined,
+                                  title: loc.tr('calendar_load_error'),
+                                  action: TextButton.icon(
+                                    onPressed: _loadEvents,
+                                    icon: const Icon(Icons.refresh, color: AppColors.primaryLight),
+                                    label: Text(loc.tr('retry'), style: const TextStyle(color: AppColors.primaryLight)),
                                   ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    loc.tr('create_hint'),
-                                    style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
+                                )
+                              : dayEvents.isNotEmpty
+                                  ? ListView.builder(
+                                      physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+                                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                      itemCount: dayEvents.length,
+                                      itemBuilder: (context, index) {
+                                        final event = dayEvents[index];
+                                        return _buildTimelineCard(
+                                          time: event.time.isNotEmpty ? event.time : '10:00',
+                                          event: event,
+                                          onTap: () => widget.onEventSelected(event),
+                                        );
+                                      },
+                                    )
+                                  : _buildMessageList(
+                                      icon: Icons.event_available_outlined,
+                                      title: loc.tr('no_events_day'),
+                                      subtitle: loc.tr('create_hint'),
+                                    ),
                         ),
                 ),
               ],
@@ -273,6 +327,53 @@ class _CalendarScreenState extends State<CalendarScreen> {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildMessageList({
+    required IconData icon,
+    required String title,
+    String? subtitle,
+    Widget? action,
+  }) {
+    // A ListView (not a plain Column) so pull-to-refresh works on the empty/error states too.
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      children: [
+        Container(
+          margin: const EdgeInsets.only(top: 40),
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: AppColors.card,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.cardBorder),
+          ),
+          child: Column(
+            children: [
+              Icon(icon, color: AppColors.textMuted, size: 48),
+              const SizedBox(height: 12),
+              Text(
+                title,
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                textAlign: TextAlign.center,
+              ),
+              if (subtitle != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  subtitle,
+                  style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+              if (action != null) ...[
+                const SizedBox(height: 12),
+                action,
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
 

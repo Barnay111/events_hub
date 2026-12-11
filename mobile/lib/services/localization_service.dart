@@ -23,7 +23,7 @@ class LocalizationService extends ChangeNotifier {
   static const Map<String, Map<String, String>> _translations = {
     'ru': {
       // Common & Nav
-      'app_title': 'Jiyn',
+      'app_title': 'Tolqyn',
       'city_kyzylorda': 'Кызылорда',
       'nav_feed': 'Лента',
       'nav_calendar': 'Календарь',
@@ -84,6 +84,21 @@ class LocalizationService extends ChangeNotifier {
       'month_genitive': 'Октября 2026',
       'events_count': 'события(ий)',
       'no_events_day': 'На этот день нет запланированных событий',
+      'calendar_load_error': 'Не удалось загрузить события',
+      'retry': 'Повторить',
+      'organizer_profile': 'Профиль',
+      'organizer_about': 'ОБ ОРГАНИЗАТОРЕ',
+      'organizer_contacts': 'КОНТАКТЫ',
+      'organizer_upcoming': 'БЛИЖАЙШИЕ СОБЫТИЯ',
+      'organizer_no_upcoming': 'Ближайших событий пока нет',
+      'organizer_no_description': 'Организатор ещё не добавил описание.',
+      'organizer_published_count': 'Опубликовано событий',
+      'organizer_verified': 'Верифицированный организатор',
+      'organizer_load_error': 'Не удалось загрузить профиль организатора',
+      'performers_on_stage': 'НА СЦЕНЕ',
+      'performers_speakers': 'СПИКЕРЫ И УЧАСТНИКИ',
+      'performer_no_description': 'Описание пока не добавлено.',
+      'performer_more': 'Подробнее',
       'create_hint': 'Вы можете создать своё мероприятие через кабинет организатора',
 
       // Favorites Screen
@@ -113,6 +128,14 @@ class LocalizationService extends ChangeNotifier {
       'logout_confirm_title': 'Выход из аккаунта',
       'logout_confirm_message': 'Вы уверены, что хотите выйти из учетной записи?',
       'logout_confirm_btn': 'Выйти',
+      'legal_section': 'Правовая информация',
+      'privacy_policy': 'Политика конфиденциальности',
+      'terms_of_use': 'Пользовательское соглашение',
+      'delete_account': 'Удалить аккаунт',
+      'delete_account_title': 'Удалить аккаунт?',
+      'delete_account_message': 'Email, имя, избранное и членство в организациях будут удалены безвозвратно. Удаление подтверждается на защищённой странице — введите там email и пароль.',
+      'delete_account_btn': 'Продолжить',
+      'link_open_error': 'Не удалось открыть ссылку',
 
       // Create Event Dialog
       'modal_title': 'Создать мероприятие',
@@ -134,7 +157,7 @@ class LocalizationService extends ChangeNotifier {
     },
     'kk': {
       // Common & Nav
-      'app_title': 'Jiyn',
+      'app_title': 'Tolqyn',
       'city_kyzylorda': 'Қызылорда',
       'nav_feed': 'Таспа',
       'nav_calendar': 'Күнтізбе',
@@ -195,6 +218,21 @@ class LocalizationService extends ChangeNotifier {
       'month_genitive': 'Қазан 2026',
       'events_count': 'оқиға',
       'no_events_day': 'Бұл күнге жоспарланған іс-шаралар жоқ',
+      'calendar_load_error': 'Іс-шараларды жүктеу мүмкін болмады',
+      'retry': 'Қайталау',
+      'organizer_profile': 'Профиль',
+      'organizer_about': 'ҰЙЫМДАСТЫРУШЫ ТУРАЛЫ',
+      'organizer_contacts': 'БАЙЛАНЫС',
+      'organizer_upcoming': 'ЖАҚЫН ІС-ШАРАЛАР',
+      'organizer_no_upcoming': 'Әзірге жақын іс-шаралар жоқ',
+      'organizer_no_description': 'Ұйымдастырушы әлі сипаттама қоспаған.',
+      'organizer_published_count': 'Жарияланған іс-шаралар',
+      'organizer_verified': 'Расталған ұйымдастырушы',
+      'organizer_load_error': 'Ұйымдастырушы профилін жүктеу мүмкін болмады',
+      'performers_on_stage': 'САХНАДА',
+      'performers_speakers': 'СПИКЕРЛЕР МЕН ҚАТЫСУШЫЛАР',
+      'performer_no_description': 'Сипаттама әлі қосылмаған.',
+      'performer_more': 'Толығырақ',
       'create_hint': 'Ұйымдастырушы кабинеті арқылы өз шараңызды жариялай аласыз',
 
       // Favorites Screen
@@ -224,6 +262,14 @@ class LocalizationService extends ChangeNotifier {
       'logout_confirm_title': 'Аккаунттан шығу',
       'logout_confirm_message': 'Шынымен аккаунтыңыздан шыққыңыз келе ме?',
       'logout_confirm_btn': 'Шығу',
+      'legal_section': 'Құқықтық ақпарат',
+      'privacy_policy': 'Құпиялылық саясаты',
+      'terms_of_use': 'Пайдаланушы келісімі',
+      'delete_account': 'Аккаунтты жою',
+      'delete_account_title': 'Аккаунтты жою керек пе?',
+      'delete_account_message': 'Email, аты-жөні, таңдаулылар және ұйымдарға мүшелік біржола жойылады. Жоюды қорғалған бетте растайсыз — сол жерде email мен құпиясөзді енгізіңіз.',
+      'delete_account_btn': 'Жалғастыру',
+      'link_open_error': 'Сілтемені ашу мүмкін болмады',
 
       // Create Event Dialog
       'modal_title': 'Іс-шара жасау',
@@ -245,7 +291,7 @@ class LocalizationService extends ChangeNotifier {
     },
     'en': {
       // Common & Nav
-      'app_title': 'Jiyn',
+      'app_title': 'Tolqyn',
       'city_kyzylorda': 'Kyzylorda',
       'nav_feed': 'Feed',
       'nav_calendar': 'Calendar',
@@ -306,6 +352,21 @@ class LocalizationService extends ChangeNotifier {
       'month_genitive': 'October 2026',
       'events_count': 'event(s)',
       'no_events_day': 'No events scheduled for this day',
+      'calendar_load_error': 'Could not load events',
+      'retry': 'Retry',
+      'organizer_profile': 'Profile',
+      'organizer_about': 'ABOUT THE ORGANIZER',
+      'organizer_contacts': 'CONTACTS',
+      'organizer_upcoming': 'UPCOMING EVENTS',
+      'organizer_no_upcoming': 'No upcoming events yet',
+      'organizer_no_description': 'The organizer has not added a description yet.',
+      'organizer_published_count': 'Published events',
+      'organizer_verified': 'Verified organizer',
+      'organizer_load_error': 'Could not load the organizer profile',
+      'performers_on_stage': 'ON STAGE',
+      'performers_speakers': 'SPEAKERS & GUESTS',
+      'performer_no_description': 'No description yet.',
+      'performer_more': 'More',
       'create_hint': 'You can publish your own event via the organizer cabinet',
 
       // Favorites Screen
@@ -335,6 +396,14 @@ class LocalizationService extends ChangeNotifier {
       'logout_confirm_title': 'Sign Out',
       'logout_confirm_message': 'Are you sure you want to sign out of your account?',
       'logout_confirm_btn': 'Sign Out',
+      'legal_section': 'Legal',
+      'privacy_policy': 'Privacy Policy',
+      'terms_of_use': 'Terms of Use',
+      'delete_account': 'Delete Account',
+      'delete_account_title': 'Delete your account?',
+      'delete_account_message': 'Your email, name, favorites and organization memberships will be permanently deleted. You will confirm on a secure page by entering your email and password.',
+      'delete_account_btn': 'Continue',
+      'link_open_error': 'Could not open the link',
 
       // Create Event Dialog
       'modal_title': 'Create Event',
