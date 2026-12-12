@@ -35,7 +35,6 @@ class MockDataService {
     categories: ['IT', 'Хакатон', 'SmartCity'],
     tags: ['#IT', '#Хакатон', '#SmartCity', '#Java', '#AI'],
     publicationStatus: 'PUBLISHED',
-    isFavorite: true,
   );
 
   static List<EventItem> feedEvents = [
@@ -291,42 +290,4 @@ class MockDataService {
     ),
   ];
 
-  static List<EventItem> organizerEvents = [
-    EventItem(
-      id: 'kz-982',
-      title: 'Хакатон Kyzylorda TechCup 2026',
-      description: 'Smart City Solutions',
-      imageUrl: '',
-      organizerName: 'Алуа Серікқызы',
-      city: 'Кызылорда',
-      location: 'IT Park Kyzylorda',
-      format: 'Офлайн',
-      startAt: _at(9, 10, 0),
-      endAt: _at(10, 20, 0),
-      registrationDeadline: _at(6, 23, 59),
-      price: '3 500 000 ₸',
-      viewsCount: 142,
-      registrationsCount: 38,
-      categories: ['IT'],
-      tags: ['#IT'],
-      publicationStatus: 'PUBLISHED',
-    ),
-    EventItem(
-      id: 'ai-meetup-983',
-      title: 'AI Meetup: LLM в продакшене',
-      description: 'Проверка службой модерации Tolqyn. Обычно занимает до 2 часов.',
-      imageUrl: '',
-      organizerName: 'Алуа Серікқызы',
-      city: 'Кызылорда',
-      location: 'Онлайн',
-      format: 'Онлайн',
-      startAt: _at(11, 18, 30),
-      endAt: _at(11, 20, 30),
-      registrationDeadline: _at(10, 23, 59),
-      price: 'Бесплатно',
-      categories: ['IT'],
-      tags: ['#AI', '#LLM'],
-      publicationStatus: 'PENDING_REVIEW',
-    ),
-  ];
 }

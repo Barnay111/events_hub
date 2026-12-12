@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/event.dart';
 import '../services/localization_service.dart';
-import '../services/mock_data.dart';
+import '../services/favorites_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/language_selector.dart';
 
@@ -15,23 +15,13 @@ class FavoritesScreen extends StatefulWidget {
 }
 
 class _FavoritesScreenState extends State<FavoritesScreen> {
-  late List<EventItem> favoriteEvents;
-
-  @override
-  void initState() {
-    super.initState();
-    favoriteEvents = [
-      MockDataService.featuredEvent,
-      MockDataService.feedEvents[0],
-    ];
-  }
-
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: LocalizationService.instance,
+      animation: Listenable.merge([LocalizationService.instance, FavoritesService.instance]),
       builder: (context, _) {
         final loc = LocalizationService.instance;
+        final favoriteEvents = FavoritesService.instance.events;
 
         return Scaffold(
           backgroundColor: AppColors.background,
@@ -120,10 +110,11 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                                         }).toList(),
                                       ),
                                       GestureDetector(
+                                        behavior: HitTestBehavior.opaque,
                                         onTap: () {
-                                          setState(() => favoriteEvents.removeAt(index));
+                                          FavoritesService.instance.remove(event.id);
                                           ScaffoldMessenger.of(context).showSnackBar(
-                                            const SnackBar(content: Text('Удалено из избранного'), duration: Duration(seconds: 1)),
+                                            SnackBar(content: Text(loc.tr('fav_removed')), duration: const Duration(seconds: 1)),
                                           );
                                         },
                                         child: Container(

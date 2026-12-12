@@ -3,6 +3,7 @@ import '../models/event.dart';
 import '../services/localization_service.dart';
 import '../services/mock_data.dart';
 import '../theme/app_theme.dart';
+import '../widgets/favorite_button.dart';
 import '../widgets/city_selector.dart';
 import '../widgets/language_selector.dart';
 
@@ -413,15 +414,7 @@ class _FeedScreenState extends State<FeedScreen> {
                               Positioned(
                                 top: 12,
                                 right: 12,
-                                child: Container(
-                                  width: 36,
-                                  height: 36,
-                                  decoration: BoxDecoration(
-                                    color: Colors.black.withValues(alpha: 0.6),
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: const Icon(Icons.bookmark_border, color: Colors.white, size: 20),
-                                ),
+                                child: FavoriteButton(event: MockDataService.featuredEvent, iconSize: 20),
                               ),
                               // Countdown Banner at bottom of image
                               Positioned(
@@ -683,14 +676,12 @@ class _FeedScreenState extends State<FeedScreen> {
                                           );
                                         }).toList(),
                                       ),
-                                      Container(
-                                        width: 32,
-                                        height: 32,
-                                        decoration: BoxDecoration(
-                                          color: AppColors.chipBackground,
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: const Icon(Icons.bookmark_border, color: AppColors.textSecondary, size: 18),
+                                      FavoriteButton(
+                                        event: event,
+                                        size: 32,
+                                        radius: 8,
+                                        background: AppColors.chipBackground,
+                                        inactiveColor: AppColors.textSecondary,
                                       ),
                                     ],
                                   ),

@@ -17,6 +17,13 @@ class Performer {
         imageUrl: _nonBlank(json['imageUrl']),
       );
 
+  Map<String, dynamic> toJson() => {
+        'name': name,
+        'role': role,
+        'description': description,
+        'imageUrl': imageUrl,
+      };
+
   static String? _nonBlank(dynamic value) {
     final text = value?.toString().trim();
     return (text == null || text.isEmpty) ? null : text;
@@ -58,7 +65,6 @@ class EventItem {
   final DateTime? endAt;
   final DateTime? registrationDeadline;
   final List<Performer> performers;
-  bool isFavorite;
 
   EventItem({
     required this.id,
@@ -93,7 +99,6 @@ class EventItem {
     this.endAt,
     this.registrationDeadline,
     this.performers = const [],
-    this.isFavorite = false,
   });
 
   DateTime get _now => ClockService.instance.now;
@@ -173,9 +178,11 @@ class EventItem {
       format: formatStr,
       dates: json['dates']?.toString() ?? '',
       time: json['time']?.toString() ?? '',
-      deadline: '',
+      deadline: json['deadline']?.toString() ?? '',
       daysLeft: json['daysLeft']?.toString() ?? '',
-      price: (json['isFree'] == true || json['price'] == 0 || json['price'] == 0.0) ? 'Бесплатно' : '${json['price']} ₸',
+      // priceLabel — готовая подпись из локального снимка (избранное)
+      price: json['priceLabel']?.toString() ??
+          ((json['isFree'] == true || json['price'] == 0 || json['price'] == 0.0) ? 'Бесплатно' : '${json['price']} ₸'),
       prizePool: json['prizePool'] ?? '',
       isFree: json['isFree'] ?? (json['price'] == 0 || json['price'] == 0.0),
       hasCertificate: json['hasCertificate'] ?? false,
@@ -193,7 +200,37 @@ class EventItem {
               .where((p) => p.name.isNotEmpty)
               .toList() ??
           const [],
-      isFavorite: json['isFavorite'] ?? false,
     );
   }
+
+  /// Снимок для локального хранения; читается обратно через [EventItem.fromJson].
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'description': description,
+        'imageUrl': imageUrl,
+        'organizerName': organizerName,
+        'organizationId': organizationId,
+        'isOrganizerVerified': isOrganizerVerified,
+        'cityName': city,
+        'location': location,
+        'format': format,
+        'dates': _dates,
+        'time': _time,
+        'deadline': _deadline,
+        'daysLeft': _daysLeft,
+        'priceLabel': price,
+        'isFree': isFree,
+        'prizePool': prizePool,
+        'hasCertificate': hasCertificate,
+        'hasPrizes': hasPrizes,
+        'isOpenRegistration': _isOpenRegistration,
+        'categories': categories,
+        'tags': tags,
+        'publicationStatus': publicationStatus,
+        'startAt': startAt?.toUtc().toIso8601String(),
+        'endAt': endAt?.toUtc().toIso8601String(),
+        'registrationDeadline': registrationDeadline?.toUtc().toIso8601String(),
+        'performers': performers.map((p) => p.toJson()).toList(),
+      };
 }

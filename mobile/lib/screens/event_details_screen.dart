@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/event.dart';
 import '../services/localization_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/favorite_button.dart';
 import '../widgets/language_selector.dart';
 import '../widgets/performer_sheet.dart';
 import 'organizer_screen.dart';
@@ -209,25 +210,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                       ),
                                     ),
                                     const SizedBox(width: 8),
-                                    Container(
-                                      width: 36,
-                                      height: 36,
-                                      decoration: BoxDecoration(
-                                        color: Colors.black.withValues(
-                                          alpha: 0.6,
-                                        ),
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                      child: Icon(
-                                        event.isFavorite
-                                            ? Icons.bookmark
-                                            : Icons.bookmark_border,
-                                        color: event.isFavorite
-                                            ? AppColors.primaryLight
-                                            : Colors.white,
-                                        size: 18,
-                                      ),
-                                    ),
+                                    FavoriteButton(event: event),
                                   ],
                                 ),
                               ),

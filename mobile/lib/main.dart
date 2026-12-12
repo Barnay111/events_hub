@@ -3,9 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'screens/main_layout.dart';
 import 'services/clock_service.dart';
+import 'services/favorites_service.dart';
 import 'theme/app_theme.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
@@ -16,6 +17,7 @@ void main() {
     ),
   );
   ClockService.instance.start();
+  await FavoritesService.instance.load();
   runApp(const EventHubApp());
 }
 

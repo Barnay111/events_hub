@@ -53,11 +53,7 @@ class _MainLayoutState extends State<MainLayout> {
       FeedScreen(onEventSelected: _navigateToDetails),
       CalendarScreen(onEventSelected: _navigateToDetails),
       FavoritesScreen(onEventSelected: _navigateToDetails),
-      ProfileScreen(onLogout: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(LocalizationService.instance.tr('logout_toast'))),
-        );
-      }),
+      const ProfileScreen(),
     ];
 
     return AnimatedBuilder(
@@ -99,9 +95,9 @@ class _MainLayoutState extends State<MainLayout> {
                 ),
                 _buildNavItem(
                   index: 3,
-                  icon: Icons.person_outline,
-                  activeIcon: Icons.person,
-                  label: loc.tr('nav_profile'),
+                  icon: Icons.settings_outlined,
+                  activeIcon: Icons.settings,
+                  label: loc.tr('nav_settings'),
                 ),
               ],
             ),
