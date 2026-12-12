@@ -8,8 +8,11 @@
 .env
 .env.local
 
-# Backend (Maven)
-backend/target/
+# Дампы базы с сервера
+backups/
+
+# Backend (Go)
+backend/server
 
 # Mobile (Flutter) — see also mobile/.gitignore
 mobile/build/

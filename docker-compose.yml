@@ -1,5 +1,4 @@
-version: '3.8'
-
+# Локальная разработка. Для сервера — docker-compose.prod.yml (docs/deploy.md).
 services:
   postgres:
     image: postgres:16-alpine
@@ -10,7 +9,7 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgrespassword
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -24,7 +23,7 @@ services:
     container_name: eventhub_redis
     restart: always
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - redis_data:/data
     healthcheck:
@@ -42,11 +41,8 @@ services:
     ports:
       - "8080:8080"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/events_hub_db
-      SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: postgrespassword
-      SPRING_REDIS_HOST: redis
-      SPRING_REDIS_PORT: 6379
+      DATABASE_URL: postgres://postgres:postgrespassword@postgres:5432/events_hub_db?sslmode=disable
+      REDIS_ADDR: redis:6379
       JWT_SECRET: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
     depends_on:
       postgres:
