@@ -3,8 +3,17 @@
 # Секреты берутся из файла .env рядом с этим файлом (шаблон — .env.prod.example).
 # Наружу открыт только Caddy (80/443); Postgres, Redis, backend и web доступны лишь внутри docker-сети.
 
+# Логи контейнеров: не больше 3 файлов по 10 МБ на сервис, старые перезаписываются.
+# На это опирается политика конфиденциальности (раздел «Хранение»).
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   caddy:
+    logging: *logging
     image: caddy:2-alpine
     restart: unless-stopped
     ports:
@@ -22,6 +31,7 @@ services:
       - web
 
   web:
+    logging: *logging
     build:
       context: ./web
     restart: unless-stopped
@@ -29,6 +39,7 @@ services:
       - backend
 
   backend:
+    logging: *logging
     build:
       context: ./backend
     restart: unless-stopped
@@ -45,6 +56,7 @@ services:
         condition: service_healthy
 
   postgres:
+    logging: *logging
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
@@ -60,6 +72,7 @@ services:
       retries: 5
 
   redis:
+    logging: *logging
     image: redis:7-alpine
     restart: unless-stopped
     command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}", "--appendonly", "yes"]
@@ -75,6 +88,7 @@ services:
 
   # Ежедневный дамп базы в ./backups (хранятся 14 дней). Скачивайте их и к себе — см. docs/deploy.md.
   backup:
+    logging: *logging
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
