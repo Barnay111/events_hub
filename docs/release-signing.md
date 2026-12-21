@@ -26,9 +26,9 @@ storeFile=/Users/<you>/keys/tolqyn-upload.jks
 
 ```bash
 cd mobile
-flutter build appbundle --release --dart-define=SERVER_URL=https://tolqyn.asia
+flutter build appbundle --release --dart-define=SERVER_URL=https://tolqyn-nine.vercel.app
 # iOS (только iPhone, портрет):
-flutter build ipa --release --dart-define=SERVER_URL=https://tolqyn.asia
+flutter build ipa --release --dart-define=SERVER_URL=https://tolqyn-nine.vercel.app
 ```
 
 Можно также передать `--dart-define=SUPPORT_EMAIL=...`: на этот адрес уходят жалобы

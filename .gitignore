@@ -8,12 +8,6 @@
 .env
 .env.local
 
-# Дампы базы с сервера
-backups/
-
-# Backend (Go)
-backend/server
-
 # Mobile (Flutter) — see also mobile/.gitignore
 mobile/build/
 mobile/.dart_tool/

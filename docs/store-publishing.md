@@ -4,10 +4,10 @@
 
 Владелец и оператор данных — физлицо **Нурмухаммед Бостан** (уже вписан). Аккаунты Apple Developer и Google Play регистрируйте как *Individual / Personal* на это же имя: Google требует, чтобы политика называла того же разработчика, что указан в карточке приложения.
 
-Файлы: `backend/static/legal/*.html`. Найти оставшиеся `[...]`:
+Файлы: `static/legal/*.html` в репозитории [tolqyn-backend](https://github.com/Barnay111/tolqyn-backend). Найти оставшиеся `[...]`:
 
 ```bash
-grep -n "\[[^]]*\]" backend/static/legal/*.html
+grep -n "\[[^]]*\]" static/legal/*.html
 ```
 
 | Плейсхолдер | Что подставить |
@@ -18,12 +18,12 @@ grep -n "\[[^]]*\]" backend/static/legal/*.html
 
 ## 2. Ссылки для консолей магазинов
 
-После деплоя бэкенда на HTTPS-домен (инструкция — [deploy.md](deploy.md)):
+Домена пока нет: HTTPS даёт Vercel, который проксирует `/legal` и `/api` на сервер (деплой — `docs/deploy.md` в [tolqyn-backend](https://github.com/Barnay111/tolqyn-backend)):
 
 | Поле | URL |
 |---|---|
-| Privacy Policy URL (Apple и Google) | `https://<домен>/legal/privacy.html` |
-| Terms of Use / EULA (Apple, поле «License Agreement» или описание) | `https://<домен>/legal/terms.html` |
+| Privacy Policy URL (Apple и Google) | `https://tolqyn-nine.vercel.app/legal/privacy.html` |
+| Terms of Use / EULA (Apple, поле «License Agreement» или описание) | `https://tolqyn-nine.vercel.app/legal/terms.html` |
 | Support URL (Apple, обязательно) | страница с контактами или `mailto:` на сайте |
 
 Сборка с боевым адресом:
@@ -67,11 +67,11 @@ flutter build ipa       --dart-define=SERVER_URL=https://<домен>
 
 ## 6. Что ещё блокирует публикацию
 
-1. ~~Профиль-заглушка~~ — убран, вместо него экран «Настройки» без аккаунта. Проверьте, что лента в релизе показывает данные с сервера, а не демо-ивенты из `mock_data.dart` (Guideline 2.1).
+1. ~~Профиль-заглушка и демо-ивенты~~ — убраны; лента и календарь грузят данные с сервера, при ошибке — экран «Повторить».
 2. **Если в мобильном появится регистрация:** вернуть анкеты из разделов 3–4 к варианту «собираем email/имя», галочка согласия с документами на экране регистрации и кнопка «Удалить аккаунт», вызывающая `DELETE /users/me` напрямую в приложении (сейчас она открывает веб-страницу — допустимо, но прямой вызов надёжнее для ревью).
-3. **Жалобы на контент (Guideline 1.2):** для UGC Apple ожидает кнопку «Пожаловаться» на карточке мероприятия. Сейчас есть только email в соглашении — добавьте кнопку (хотя бы `mailto:`).
-4. **Подпись Android-релиза:** `android/app/build.gradle.kts` подписывает release debug-ключом — Play его не примет. Создать upload keystore и `key.properties` (не коммитить).
-5. **HTTPS на бэкенде.** iOS (ATS) блокирует `http://`. Готово в `docker-compose.prod.yml` (Caddy + Let's Encrypt), нужен только домен — см. [deploy.md](deploy.md).
+3. ~~Жалобы на контент (Guideline 1.2)~~ — кнопка «Пожаловаться» (флажок) на карточке мероприятия, письмо модератору. Жалобы нужно разбирать в течение 24 ч.
+4. **Подпись Android-релиза:** конфиг готов, осталось создать upload keystore и `key.properties` — см. [release-signing.md](release-signing.md).
+5. **HTTPS.** iOS (ATS) блокирует `http://`. Пока домена нет, `SERVER_URL=https://tolqyn-nine.vercel.app` (Vercel проксирует на сервер). Бэкенд должен быть запущен, иначе лента пустая и ревью не пройти.
 6. ~~Push-переключатель в Профиле~~ — убран вместе с профилем.
 7. **Google Fonts** грузится из сети. Лучше вшить шрифты в `assets` и выставить `GoogleFonts.config.allowRuntimeFetching = false` — тогда пункт о Google можно убрать из политики.
 8. **Иконки и сплэш** — проверить, что стоят свои, а не дефолтные Flutter; скриншоты для 6.7"/6.5" iPhone и телефона Android; описание на ru/kk/en.
