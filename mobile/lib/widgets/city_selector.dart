@@ -16,9 +16,9 @@ class CitySelectorDropdown extends StatelessWidget {
       builder: (modalContext) {
         return Container(
           height: MediaQuery.of(context).size.height * 0.75,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           ),
           child: Column(
             children: [
@@ -41,12 +41,12 @@ class CitySelectorDropdown extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Row(
-                      children: const [
+                      children: [
                         Icon(Icons.location_on, color: AppColors.primaryLight, size: 22),
-                        SizedBox(width: 8),
+                        const SizedBox(width: 8),
                         Text(
                           'Выберите город',
-                          style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.bold),
                         ),
                       ],
                     ),
@@ -54,18 +54,18 @@ class CitySelectorDropdown extends StatelessWidget {
                       onTap: () => Navigator.pop(modalContext),
                       child: Container(
                         padding: const EdgeInsets.all(6),
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           color: AppColors.card,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.close, color: AppColors.textSecondary, size: 18),
+                        child: Icon(Icons.close, color: AppColors.textSecondary, size: 18),
                       ),
                     ),
                   ],
                 ),
               ),
 
-              const Divider(color: AppColors.cardBorder, height: 24),
+              Divider(color: AppColors.cardBorder, height: 24),
 
               // Cities List
               Expanded(
@@ -116,7 +116,7 @@ class CitySelectorDropdown extends StatelessWidget {
                               ],
                             ),
                             if (isSelected)
-                              const Icon(Icons.check_circle, color: AppColors.emerald, size: 20),
+                              Icon(Icons.check_circle, color: AppColors.emerald, size: 20),
                           ],
                         ),
                       ),
@@ -155,7 +155,7 @@ class CitySelectorDropdown extends StatelessWidget {
                 children: [
                   Text(
                     '$cityName ▾',
-                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 12, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: AppColors.textSecondary, fontSize: 12, fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
@@ -170,13 +170,13 @@ class CitySelectorDropdown extends StatelessWidget {
             children: [
               Text(
                 cityName,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const Icon(Icons.arrow_drop_down, color: AppColors.textSecondary, size: 20),
+              Icon(Icons.arrow_drop_down, color: AppColors.textSecondary, size: 20),
             ],
           ),
         );

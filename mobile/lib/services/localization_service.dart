@@ -57,6 +57,7 @@ class LocalizationService extends ChangeNotifier {
 
       // Event Details Screen
       'status_reg_open': 'Регистрация открыта',
+      'status_reg_closed': 'Регистрация закрыта',
       'share': 'Поделиться',
       'bookmark': 'В избранное',
       'verified': 'Верифицирован',
@@ -75,8 +76,9 @@ class LocalizationService extends ChangeNotifier {
       'rules_item1': '• Возраст участников: от 16 до 35 лет',
       'rules_item2': '• Прототип должен быть создан во время хакатона',
       'rules_item3': '• Оценка: Техническая сложность, UX/UI, Бизнес-потенциал',
-      'register_now': 'Зарегистрироваться',
-      'already_registered': 'Вы зарегистрированы!',
+      'cta_apply': 'Подать заявку',
+      'cta_buy_ticket': 'Купить билет',
+      'cta_no_link': 'Ссылка не указана',
 
       // Calendar Screen
       'calendar_header': 'КАЛЕНДАРЬ СОБЫТИЙ',
@@ -87,6 +89,15 @@ class LocalizationService extends ChangeNotifier {
       'no_events_day': 'На этот день нет запланированных событий',
       'calendar_load_error': 'Не удалось загрузить события',
       'retry': 'Повторить',
+      'event_details_title': 'О событии',
+      'report_event': 'Пожаловаться',
+      'report_title': 'Пожаловаться на событие',
+      'report_subtitle': 'Модератор проверит событие в течение 24 часов и скроет его, если оно нарушает правила.',
+      'report_fraud': 'Мошенничество или спам',
+      'report_false': 'Недостоверная информация',
+      'report_offensive': 'Оскорбительный или недопустимый контент',
+      'report_other': 'Другое',
+      'report_no_mail': 'Почтовое приложение не найдено. Напишите нам: ',
       'organizer_profile': 'Профиль',
       'organizer_about': 'ОБ ОРГАНИЗАТОРЕ',
       'organizer_contacts': 'КОНТАКТЫ',
@@ -123,6 +134,10 @@ class LocalizationService extends ChangeNotifier {
       'privacy_policy': 'Политика конфиденциальности',
       'terms_of_use': 'Пользовательское соглашение',
       'link_open_error': 'Не удалось открыть ссылку',
+      'app_theme': 'Тема оформления',
+      'theme_system': 'Системная',
+      'theme_light': 'Светлая',
+      'theme_dark': 'Тёмная',
 
       // Create Event Dialog
       'modal_title': 'Создать мероприятие',
@@ -178,6 +193,7 @@ class LocalizationService extends ChangeNotifier {
 
       // Event Details Screen
       'status_reg_open': 'Тіркелу ашық',
+      'status_reg_closed': 'Тіркелу жабық',
       'share': 'Бөлісу',
       'bookmark': 'Тандаулыларға',
       'verified': 'Верификацияланған',
@@ -196,8 +212,9 @@ class LocalizationService extends ChangeNotifier {
       'rules_item1': '• Қатысушылардың жасы: 16-дан 35 жасқа дейін',
       'rules_item2': '• Прототип хакатон барысында жасалуы тиіс',
       'rules_item3': '• Бағалау: Техникалық күрделілік, UX/UI, Бизнес-потенциал',
-      'register_now': 'Тіркелу',
-      'already_registered': 'Сіз тіркелдіңіз!',
+      'cta_apply': 'Өтінім беру',
+      'cta_buy_ticket': 'Билет сатып алу',
+      'cta_no_link': 'Сілтеме көрсетілмеген',
 
       // Calendar Screen
       'calendar_header': 'ІС-ШАРАЛАР КҮНТІЗБЕСІ',
@@ -208,6 +225,15 @@ class LocalizationService extends ChangeNotifier {
       'no_events_day': 'Бұл күнге жоспарланған іс-шаралар жоқ',
       'calendar_load_error': 'Іс-шараларды жүктеу мүмкін болмады',
       'retry': 'Қайталау',
+      'event_details_title': 'Іс-шара туралы',
+      'report_event': 'Шағымдану',
+      'report_title': 'Іс-шараға шағымдану',
+      'report_subtitle': 'Модератор іс-шараны 24 сағат ішінде тексеріп, ережені бұзса, жасырады.',
+      'report_fraud': 'Алаяқтық немесе спам',
+      'report_false': 'Жалған ақпарат',
+      'report_offensive': 'Қорлайтын немесе жол берілмейтін мазмұн',
+      'report_other': 'Басқа',
+      'report_no_mail': 'Пошта қолданбасы табылмады. Бізге жазыңыз: ',
       'organizer_profile': 'Профиль',
       'organizer_about': 'ҰЙЫМДАСТЫРУШЫ ТУРАЛЫ',
       'organizer_contacts': 'БАЙЛАНЫС',
@@ -244,6 +270,10 @@ class LocalizationService extends ChangeNotifier {
       'privacy_policy': 'Құпиялылық саясаты',
       'terms_of_use': 'Пайдаланушы келісімі',
       'link_open_error': 'Сілтемені ашу мүмкін болмады',
+      'app_theme': 'Безендіру тақырыбы',
+      'theme_system': 'Жүйелік',
+      'theme_light': 'Ашық',
+      'theme_dark': 'Қараңғы',
 
       // Create Event Dialog
       'modal_title': 'Іс-шара жасау',
@@ -299,6 +329,7 @@ class LocalizationService extends ChangeNotifier {
 
       // Event Details Screen
       'status_reg_open': 'Registration Open',
+      'status_reg_closed': 'Registration Closed',
       'share': 'Share',
       'bookmark': 'Save',
       'verified': 'Verified',
@@ -317,8 +348,9 @@ class LocalizationService extends ChangeNotifier {
       'rules_item1': '• Participant age: 16 to 35 years old',
       'rules_item2': '• Prototype must be created during the hackathon',
       'rules_item3': '• Evaluation: Technical complexity, UX/UI, Business potential',
-      'register_now': 'Register Now',
-      'already_registered': 'You are Registered!',
+      'cta_apply': 'Apply',
+      'cta_buy_ticket': 'Buy Ticket',
+      'cta_no_link': 'No link provided',
 
       // Calendar Screen
       'calendar_header': 'EVENTS CALENDAR',
@@ -329,6 +361,15 @@ class LocalizationService extends ChangeNotifier {
       'no_events_day': 'No events scheduled for this day',
       'calendar_load_error': 'Could not load events',
       'retry': 'Retry',
+      'event_details_title': 'Event details',
+      'report_event': 'Report',
+      'report_title': 'Report this event',
+      'report_subtitle': 'A moderator will review the event within 24 hours and hide it if it breaks the rules.',
+      'report_fraud': 'Fraud or spam',
+      'report_false': 'False information',
+      'report_offensive': 'Offensive or inappropriate content',
+      'report_other': 'Other',
+      'report_no_mail': 'No mail app found. Write to us: ',
       'organizer_profile': 'Profile',
       'organizer_about': 'ABOUT THE ORGANIZER',
       'organizer_contacts': 'CONTACTS',
@@ -365,6 +406,10 @@ class LocalizationService extends ChangeNotifier {
       'privacy_policy': 'Privacy Policy',
       'terms_of_use': 'Terms of Use',
       'link_open_error': 'Could not open the link',
+      'app_theme': 'Appearance',
+      'theme_system': 'System',
+      'theme_light': 'Light',
+      'theme_dark': 'Dark',
 
       // Create Event Dialog
       'modal_title': 'Create Event',

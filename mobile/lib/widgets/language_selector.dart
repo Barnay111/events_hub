@@ -26,9 +26,9 @@ class LanguageSelectorDropdown extends StatelessWidget {
               child: DropdownButton<String>(
                 value: currentLang,
                 dropdownColor: AppColors.surface,
-                icon: const Icon(Icons.language, color: AppColors.primaryLight, size: 16),
+                icon: Icon(Icons.language, color: AppColors.primaryLight, size: 16),
                 isDense: true,
-                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                style: TextStyle(color: AppColors.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                 items: const [
                   DropdownMenuItem(value: 'ru', child: Text('RU')),
                   DropdownMenuItem(value: 'kk', child: Text('КҚ')),
@@ -55,8 +55,8 @@ class LanguageSelectorDropdown extends StatelessWidget {
             child: DropdownButton<String>(
               value: currentLang,
               dropdownColor: AppColors.card,
-              icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.primaryLight),
-              style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+              icon: Icon(Icons.keyboard_arrow_down, color: AppColors.primaryLight),
+              style: TextStyle(color: AppColors.textPrimary, fontSize: 13, fontWeight: FontWeight.w600),
               items: const [
                 DropdownMenuItem(
                   value: 'ru',

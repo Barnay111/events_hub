@@ -36,7 +36,7 @@ class PerformerAvatar extends StatelessWidget {
         width: size,
         height: size,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => fallback,
+        errorBuilder: (_, _, _) => fallback,
       ),
     );
   }
@@ -73,7 +73,7 @@ Future<void> showPerformerSheet(BuildContext context, Performer performer) {
             Text(
               performer.name,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.textPrimary, fontSize: 20, fontWeight: FontWeight.bold),
+              style: TextStyle(color: AppColors.textPrimary, fontSize: 20, fontWeight: FontWeight.bold),
             ),
             if (performer.role != null) ...[
               const SizedBox(height: 6),
@@ -86,7 +86,7 @@ Future<void> showPerformerSheet(BuildContext context, Performer performer) {
                   ),
                   child: Text(
                     performer.role!,
-                    style: const TextStyle(color: AppColors.primaryLight, fontSize: 12, fontWeight: FontWeight.w600),
+                    style: TextStyle(color: AppColors.primaryLight, fontSize: 12, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),

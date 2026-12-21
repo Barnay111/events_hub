@@ -1,8 +1,23 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/models/event.dart';
 import 'package:mobile/services/favorites_service.dart';
-import 'package:mobile/services/mock_data.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+EventItem _event(String id, String title) => EventItem(
+      id: id,
+      title: title,
+      description: 'desc',
+      imageUrl: 'https://example.com/$id.jpg',
+      organizerName: 'Org',
+      city: 'Кызылорда',
+      location: 'IT Park',
+      format: 'Офлайн',
+      price: 'Бесплатно',
+      categories: const ['IT'],
+      tags: const ['#IT'],
+      startAt: DateTime(2026, 12, 28, 10, 0),
+      endAt: DateTime(2026, 12, 29, 20, 0),
+    );
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -15,7 +30,7 @@ void main() {
   });
 
   test('toggle adds and removes an event', () async {
-    final event = MockDataService.feedEvents.first;
+    final event = _event('e-1', 'Хакатон');
     await service.toggle(event);
     expect(service.isFavorite(event.id), isTrue);
     await service.toggle(event);
@@ -24,7 +39,7 @@ void main() {
   });
 
   test('favorites survive a restart, newest first, with the same data', () async {
-    final first = MockDataService.featuredEvent;
+    final first = _event('e-2', 'TechCup');
     final second = EventItem(
       id: 'api-1',
       title: 'Концерт',

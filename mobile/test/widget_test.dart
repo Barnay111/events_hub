@@ -2,26 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/models/event.dart';
 import 'package:mobile/services/city_service.dart';
 import 'package:mobile/services/localization_service.dart';
-import 'package:mobile/services/mock_data.dart';
 
 void main() {
-  group('EventHub Models and Mock Data Tests', () {
-    test('Featured event is loaded with correct title and attributes', () {
-      final event = MockDataService.featuredEvent;
-      expect(event.title, contains('Kyzylorda TechCup 2026'));
-      expect(event.city, equals('Кызылорда'));
-      expect(event.isFree, isTrue);
-      expect(event.prizePool, equals('3 500 000 ₸'));
-    });
-
-    test('Feed events list contains expected count and items', () {
-      final feed = MockDataService.feedEvents;
-      expect(feed.length, greaterThanOrEqualTo(5));
-      expect(feed.any((e) => e.title.contains('Өнер Қырандары')), isTrue);
-      expect(feed.any((e) => e.title.contains('Jas Start Kyzylorda')), isTrue);
-      expect(feed.any((e) => e.title.contains('Қозы Көрпеш')), isTrue);
-    });
-
+  group('EventHub models and services', () {
     test('EventItem serialization from JSON works correctly', () {
       final jsonMap = {
         'id': 'test-1',

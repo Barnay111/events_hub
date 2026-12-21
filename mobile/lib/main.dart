@@ -4,44 +4,78 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'screens/main_layout.dart';
 import 'services/clock_service.dart';
 import 'services/favorites_service.dart';
+import 'services/theme_service.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light,
-      systemNavigationBarColor: AppColors.surface,
-      systemNavigationBarIconBrightness: Brightness.light,
-    ),
-  );
+  await ThemeService.instance.load();
   ClockService.instance.start();
   await FavoritesService.instance.load();
   runApp(const EventHubApp());
 }
 
-class EventHubApp extends StatelessWidget {
+class EventHubApp extends StatefulWidget {
   const EventHubApp({super.key});
 
   @override
+  State<EventHubApp> createState() => _EventHubAppState();
+}
+
+class _EventHubAppState extends State<EventHubApp> {
+  @override
+  void initState() {
+    super.initState();
+    ThemeService.instance.addListener(_onThemeChanged);
+  }
+
+  @override
+  void dispose() {
+    ThemeService.instance.removeListener(_onThemeChanged);
+    super.dispose();
+  }
+
+  /// AppColors — геттеры, а не InheritedWidget, поэтому const-виджеты сами не узнают
+  /// о смене темы: помечаем на перестройку всё дерево, не теряя состояние экранов.
+  void _onThemeChanged() {
+    setState(() {});
+    void rebuild(Element element) {
+      element.markNeedsBuild();
+      element.visitChildren(rebuild);
+    }
+
+    (context as Element).visitChildren(rebuild);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Tolqyn',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.darkTheme,
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      supportedLocales: const [
-        Locale('ru', 'RU'),
-        Locale('kk', 'KZ'),
-        Locale('en', 'US'),
-      ],
-      locale: const Locale('ru', 'RU'),
-      home: const MainLayout(),
+    final dark = ThemeService.instance.isDark;
+    final iconBrightness = dark ? Brightness.light : Brightness.dark;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: iconBrightness,
+        statusBarBrightness: dark ? Brightness.dark : Brightness.light, // iOS
+        systemNavigationBarColor: AppColors.surface,
+        systemNavigationBarIconBrightness: iconBrightness,
+      ),
+      child: MaterialApp(
+        title: 'Tolqyn',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.current,
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: const [
+          Locale('ru', 'RU'),
+          Locale('kk', 'KZ'),
+          Locale('en', 'US'),
+        ],
+        locale: const Locale('ru', 'RU'),
+        home: const MainLayout(),
+      ),
     );
   }
 }

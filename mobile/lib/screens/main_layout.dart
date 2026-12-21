@@ -67,7 +67,7 @@ class _MainLayoutState extends State<MainLayout> {
             children: screens,
           ),
           bottomNavigationBar: Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.surface,
               border: Border(top: BorderSide(color: AppColors.cardBorder, width: 1)),
             ),

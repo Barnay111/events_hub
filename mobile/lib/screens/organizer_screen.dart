@@ -21,7 +21,7 @@ class OrganizerScreen extends StatefulWidget {
 
 class _OrganizerScreenState extends State<OrganizerScreen> {
   OrganizationProfile? _profile;
-  List<EventItem> _events = const [];
+  List<EventItem> _events = [];
   bool _loading = false;
   bool _failed = false;
 
@@ -99,13 +99,13 @@ class _OrganizerScreenState extends State<OrganizerScreen> {
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(color: AppColors.cardBorder),
                           ),
-                          child: const Icon(Icons.arrow_back, color: AppColors.textPrimary, size: 20),
+                          child: Icon(Icons.arrow_back, color: AppColors.textPrimary, size: 20),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Text(
                         loc.tr('organizer_profile'),
-                        style: const TextStyle(color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
@@ -121,8 +121,8 @@ class _OrganizerScreenState extends State<OrganizerScreen> {
                         _buildHeader(name, loc),
                         const SizedBox(height: 20),
                         if (_loading)
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 40),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 40),
                             child: Center(child: CircularProgressIndicator(color: AppColors.primaryLight)),
                           )
                         else if (_failed)
@@ -142,12 +142,12 @@ class _OrganizerScreenState extends State<OrganizerScreen> {
                             _sectionTitle(loc.tr('organizer_contacts')),
                             _card(Row(
                               children: [
-                                const Icon(Icons.contact_mail_outlined, color: AppColors.primaryLight, size: 18),
+                                Icon(Icons.contact_mail_outlined, color: AppColors.primaryLight, size: 18),
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: SelectableText(
                                     _profile!.contacts!,
-                                    style: const TextStyle(color: AppColors.textPrimary, fontSize: 14, height: 1.4),
+                                    style: TextStyle(color: AppColors.textPrimary, fontSize: 14, height: 1.4),
                                   ),
                                 ),
                               ],
@@ -158,7 +158,7 @@ class _OrganizerScreenState extends State<OrganizerScreen> {
                             _sectionTitle(loc.tr('organizer_upcoming')),
                             if (_events.isEmpty)
                               _card(Text(loc.tr('organizer_no_upcoming'),
-                                  style: const TextStyle(color: AppColors.textMuted, fontSize: 14)))
+                                  style: TextStyle(color: AppColors.textMuted, fontSize: 14)))
                             else
                               ..._events.map(_buildEventRow),
                           ],
@@ -196,25 +196,25 @@ class _OrganizerScreenState extends State<OrganizerScreen> {
         Text(
           name,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: AppColors.textPrimary, fontSize: 20, fontWeight: FontWeight.bold),
+          style: TextStyle(color: AppColors.textPrimary, fontSize: 20, fontWeight: FontWeight.bold),
         ),
         if (verified) ...[
           const SizedBox(height: 6),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.check_circle, color: AppColors.emerald, size: 14),
+              Icon(Icons.check_circle, color: AppColors.emerald, size: 14),
               const SizedBox(width: 4),
               Text(
                 loc.tr('organizer_verified'),
-                style: const TextStyle(color: AppColors.emerald, fontSize: 12, fontWeight: FontWeight.w500),
+                style: TextStyle(color: AppColors.emerald, fontSize: 12, fontWeight: FontWeight.w500),
               ),
             ],
           ),
           const SizedBox(height: 4),
           Text(
             '${loc.tr('organizer_published_count')}: ${_profile!.publishedEventsCount}',
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+            style: TextStyle(color: AppColors.textMuted, fontSize: 12),
           ),
         ],
       ],
@@ -224,14 +224,14 @@ class _OrganizerScreenState extends State<OrganizerScreen> {
   Widget _buildError(LocalizationService loc) {
     return Column(
       children: [
-        const Icon(Icons.cloud_off, color: AppColors.textMuted, size: 36),
+        Icon(Icons.cloud_off, color: AppColors.textMuted, size: 36),
         const SizedBox(height: 10),
         Text(loc.tr('organizer_load_error'),
-            textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary, fontSize: 14)),
+            textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary, fontSize: 14)),
         const SizedBox(height: 12),
         TextButton(
           onPressed: _load,
-          child: Text(loc.tr('retry'), style: const TextStyle(color: AppColors.primaryLight)),
+          child: Text(loc.tr('retry'), style: TextStyle(color: AppColors.primaryLight)),
         ),
       ],
     );
@@ -241,7 +241,7 @@ class _OrganizerScreenState extends State<OrganizerScreen> {
         padding: const EdgeInsets.only(bottom: 10),
         child: Text(
           text,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.textMuted,
             fontSize: 12,
             fontWeight: FontWeight.bold,
@@ -288,7 +288,7 @@ class _OrganizerScreenState extends State<OrganizerScreen> {
                 width: 64,
                 height: 64,
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(width: 64, height: 64, color: AppColors.surface),
+                errorBuilder: (_, _, _) => Container(width: 64, height: 64, color: AppColors.surface),
               ),
             ),
             const SizedBox(width: 12),
@@ -300,19 +300,19 @@ class _OrganizerScreenState extends State<OrganizerScreen> {
                     event.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 14),
+                    style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 14),
                   ),
                   const SizedBox(height: 4),
-                  Text(_when(event), style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                  Text(_when(event), style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
                   const SizedBox(height: 2),
                   Text(
                     event.price,
-                    style: const TextStyle(color: AppColors.emerald, fontSize: 12, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: AppColors.emerald, fontSize: 12, fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: AppColors.textMuted),
+            Icon(Icons.chevron_right, color: AppColors.textMuted),
           ],
         ),
       ),

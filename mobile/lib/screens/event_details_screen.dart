@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../models/event.dart';
+import '../services/api_service.dart';
 import '../services/localization_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/favorite_button.dart';
@@ -23,7 +25,86 @@ class EventDetailsScreen extends StatefulWidget {
 }
 
 class _EventDetailsScreenState extends State<EventDetailsScreen> {
-  bool isRegistered = false;
+  Future<void> _openRegistration(Uri? uri) async {
+    if (uri == null) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!ok) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(LocalizationService.instance.tr('link_open_error'))),
+      );
+    }
+  }
+
+  /// Жалоба на событие (App Store 1.2: пользовательский контент должен иметь способ пожаловаться).
+  /// Открывает письмо модератору с id события и причиной.
+  Future<void> _reportEvent() async {
+    final loc = LocalizationService.instance;
+    final reason = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                loc.tr('report_title'),
+                style: TextStyle(color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                loc.tr('report_subtitle'),
+                style: TextStyle(color: AppColors.textMuted, fontSize: 13),
+              ),
+              const SizedBox(height: 8),
+              for (final key in ['report_fraud', 'report_false', 'report_offensive', 'report_other'])
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(loc.tr(key), style: TextStyle(color: AppColors.textPrimary)),
+                  trailing: Icon(Icons.chevron_right, color: AppColors.textMuted),
+                  onTap: () => Navigator.pop(sheetContext, loc.tr(key)),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (reason == null || !mounted) return;
+
+    final event = widget.event;
+    final uri = Uri(
+      scheme: 'mailto',
+      path: ApiService.supportEmail,
+      query: _encodeQuery({
+        'subject': 'Tolqyn: жалоба на событие ${event.id}',
+        'body': 'Событие: ${event.title}\nID: ${event.id}\nОрганизатор: ${event.organizerName}\nПричина: $reason\n\nКомментарий:\n',
+      }),
+    );
+    final messenger = ScaffoldMessenger.of(context);
+    var ok = false;
+    try {
+      ok = await launchUrl(uri);
+    } catch (_) {}
+    if (!ok) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('${loc.tr('report_no_mail')}${ApiService.supportEmail}'),
+          duration: const Duration(seconds: 8),
+        ),
+      );
+    }
+  }
+
+  /// mailto не любит «+» вместо пробелов, поэтому кодируем вручную.
+  static String _encodeQuery(Map<String, String> params) => params.entries
+      .map((e) => '${e.key}=${Uri.encodeComponent(e.value)}')
+      .join('&');
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +114,10 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
       animation: LocalizationService.instance,
       builder: (context, _) {
         final loc = LocalizationService.instance;
+        // Регистрация и покупка билетов — на сайте организатора; кнопка только ведёт туда.
+        final registrationClosed = !event.isOpenRegistration;
+        final registrationUri = event.registrationUri;
+        final ctaDisabled = registrationClosed || registrationUri == null;
 
         // Calculate event category types for dynamic rendering
         final isConcert =
@@ -92,7 +177,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(color: AppColors.cardBorder),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.arrow_back,
                             color: AppColors.textPrimary,
                             size: 20,
@@ -100,8 +185,8 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                         ),
                       ),
                       const SizedBox(width: 12),
-                      const Text(
-                        'Event Details',
+                      Text(
+                        loc.tr('event_details_title'),
                         style: TextStyle(
                           color: AppColors.textPrimary,
                           fontSize: 18,
@@ -194,19 +279,29 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                 right: 12,
                                 child: Row(
                                   children: [
-                                    Container(
-                                      width: 36,
-                                      height: 36,
-                                      decoration: BoxDecoration(
-                                        color: Colors.black.withValues(
-                                          alpha: 0.6,
+                                    Tooltip(
+                                      message: loc.tr('report_event'),
+                                      child: GestureDetector(
+                                        onTap: _reportEvent,
+                                        child: Container(
+                                          width: 36,
+                                          height: 36,
+                                          decoration: BoxDecoration(
+                                            color: Colors.black.withValues(
+                                              alpha: 0.6,
+                                            ),
+                                            borderRadius: BorderRadius.circular(10),
+                                          ),
+                                          child: Semantics(
+                                            label: loc.tr('report_event'),
+                                            button: true,
+                                            child: const Icon(
+                                              Icons.flag_outlined,
+                                              color: Colors.white,
+                                              size: 18,
+                                            ),
+                                          ),
                                         ),
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                      child: const Icon(
-                                        Icons.share_outlined,
-                                        color: Colors.white,
-                                        size: 18,
                                       ),
                                     ),
                                     const SizedBox(width: 8),
@@ -232,7 +327,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                       ),
                                       child: Text(
                                         event.price,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           color: AppColors.primaryLight,
                                           fontSize: 11,
                                           fontWeight: FontWeight.bold,
@@ -251,7 +346,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                       ),
                                       child: Row(
                                         children: [
-                                          const Icon(
+                                          Icon(
                                             Icons.location_on_outlined,
                                             color: AppColors.textMuted,
                                             size: 12,
@@ -259,7 +354,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                           const SizedBox(width: 4),
                                           Text(
                                             '${event.format} · ${event.city}',
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               color: AppColors.textSecondary,
                                               fontSize: 11,
                                             ),
@@ -279,7 +374,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                         // Main Title
                         Text(
                           event.title,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textPrimary,
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
@@ -309,7 +404,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                 ),
                                 child: Text(
                                   tag,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.textSecondary,
                                     fontSize: 12,
                                   ),
@@ -344,7 +439,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                       color: AppColors.cardBorder,
                                     ),
                                   ),
-                                  child: const Icon(
+                                  child: Icon(
                                     Icons.hub_outlined,
                                     color: AppColors.primaryLight,
                                     size: 24,
@@ -358,7 +453,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                     children: [
                                       Text(
                                         event.organizerName,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           color: AppColors.textPrimary,
                                           fontWeight: FontWeight.bold,
                                           fontSize: 14,
@@ -370,7 +465,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                         const SizedBox(height: 2),
                                         Row(
                                           children: [
-                                            const Icon(
+                                            Icon(
                                               Icons.check_circle,
                                               color: AppColors.emerald,
                                               size: 14,
@@ -379,7 +474,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                             Expanded(
                                               child: Text(
                                                 loc.tr('organizer_verified'),
-                                                style: const TextStyle(
+                                                style: TextStyle(
                                                   color: AppColors.emerald,
                                                   fontSize: 11,
                                                   fontWeight: FontWeight.w500,
@@ -411,14 +506,14 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                     children: [
                                       Text(
                                         loc.tr('organizer_profile'),
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           color: AppColors.textPrimary,
                                           fontSize: 12,
                                           fontWeight: FontWeight.w500,
                                         ),
                                       ),
                                       const SizedBox(width: 4),
-                                      const Icon(
+                                      Icon(
                                         Icons.arrow_forward,
                                         color: AppColors.textPrimary,
                                         size: 14,
@@ -437,7 +532,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                             (isConcert || isStandup)
                                 ? loc.tr('performers_on_stage')
                                 : loc.tr('performers_speakers'),
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textMuted,
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
@@ -453,7 +548,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                         const SizedBox(height: 20),
 
                         // Section Title: КЛЮЧЕВЫЕ УСЛОВИЯ
-                        const Text(
+                        Text(
                           'КЛЮЧЕВЫЕ УСЛОВИЯ',
                           style: TextStyle(
                             color: AppColors.textMuted,
@@ -554,7 +649,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                         const SizedBox(height: 20),
 
                         // Section Title: МЕСТО ПРОВЕДЕНИЯ
-                        const Text(
+                        Text(
                           'МЕСТО ПРОВЕДЕНИЯ',
                           style: TextStyle(
                             color: AppColors.textMuted,
@@ -613,7 +708,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      const Icon(
+                                      Icon(
                                         Icons.business_center_outlined,
                                         color: AppColors.primaryLight,
                                         size: 16,
@@ -622,8 +717,8 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                       Flexible(
                                         child: Text(
                                           event.location,
-                                          style: const TextStyle(
-                                            color: Colors.white,
+                                          style: TextStyle(
+                                            color: AppColors.textPrimary,
                                             fontWeight: FontWeight.bold,
                                             fontSize: 12,
                                           ),
@@ -659,8 +754,8 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                           children: [
                                             Text(
                                               event.organizerName,
-                                              style: const TextStyle(
-                                                color: Colors.white,
+                                              style: TextStyle(
+                                                color: AppColors.textPrimary,
                                                 fontWeight: FontWeight.bold,
                                                 fontSize: 13,
                                               ),
@@ -669,7 +764,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                             ),
                                             Text(
                                               event.location,
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 color: AppColors.textSecondary,
                                                 fontSize: 11,
                                               ),
@@ -695,7 +790,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                           ),
                                         ),
                                         child: Row(
-                                          children: const [
+                                          children: [
                                             Text(
                                               '2GIS',
                                               style: TextStyle(
@@ -704,7 +799,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                                 fontWeight: FontWeight.bold,
                                               ),
                                             ),
-                                            SizedBox(width: 4),
+                                            const SizedBox(width: 4),
                                             Icon(
                                               Icons.open_in_new,
                                               color: AppColors.textPrimary,
@@ -724,7 +819,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                         const SizedBox(height: 20),
 
                         // Section Title: ИНФОРМАЦИЯ И РЕГЛАМЕНТ
-                        const Text(
+                        Text(
                           'ИНФОРМАЦИЯ И РЕГЛАМЕНТ',
                           style: TextStyle(
                             color: AppColors.textMuted,
@@ -831,7 +926,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: const [
+                            children: [
                               Row(
                                 children: [
                                   Icon(
@@ -839,7 +934,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                     color: AppColors.textMuted,
                                     size: 16,
                                   ),
-                                  SizedBox(width: 8),
+                                  const SizedBox(width: 8),
                                   Text(
                                     'Источник: kyzylorda-hub.kz',
                                     style: TextStyle(
@@ -859,7 +954,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
-                                  SizedBox(width: 4),
+                                  const SizedBox(width: 4),
                                   Icon(
                                     Icons.north_east,
                                     color: AppColors.primaryLight,
@@ -880,7 +975,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                 // Fixed Bottom CTA Action Bar
                 Container(
                   padding: const EdgeInsets.all(16),
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: AppColors.surface,
                     border: Border(
                       top: BorderSide(color: AppColors.cardBorder),
@@ -893,7 +988,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                         children: [
                           Text(
                             event.price,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textPrimary,
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
@@ -901,16 +996,18 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                           ),
                           Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.circle,
-                                color: AppColors.emerald,
+                                color: event.isOpenRegistration ? AppColors.emerald : AppColors.textMuted,
                                 size: 8,
                               ),
                               const SizedBox(width: 4),
                               Text(
-                                '• ${event.spotsRemaining} мест осталось',
-                                style: const TextStyle(
-                                  color: AppColors.emerald,
+                                event.isOpenRegistration
+                                    ? loc.tr('status_reg_open')
+                                    : loc.tr('status_reg_closed'),
+                                style: TextStyle(
+                                  color: event.isOpenRegistration ? AppColors.emerald : AppColors.textMuted,
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -922,43 +1019,46 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                       const SizedBox(width: 16),
                       Expanded(
                         child: GestureDetector(
-                          onTap: () {
-                            setState(() => isRegistered = true);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  '🎉 Вы успешно зарегистрировались на мероприятие!',
-                                ),
-                                backgroundColor: AppColors.primary,
-                              ),
-                            );
-                          },
+                          onTap: ctaDisabled ? null : () => _openRegistration(registrationUri),
                           child: Container(
                             height: 50,
                             decoration: BoxDecoration(
-                              gradient: isRegistered
-                                  ? null
-                                  : AppColors.primaryGradient,
-                              color: isRegistered ? AppColors.emerald : null,
+                              gradient: ctaDisabled ? null : AppColors.primaryGradient,
+                              color: ctaDisabled ? AppColors.cardElevated : null,
                               borderRadius: BorderRadius.circular(14),
+                              border: ctaDisabled
+                                  ? Border.all(color: AppColors.cardBorder)
+                                  : null,
                             ),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Text(
-                                  isRegistered
-                                      ? loc.tr('already_registered')
-                                      : loc.tr('register_now'),
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 13,
+                                Flexible(
+                                  child: Text(
+                                    registrationClosed
+                                        ? loc.tr('status_reg_closed')
+                                        : registrationUri == null
+                                            ? loc.tr('cta_no_link')
+                                            : event.isFree
+                                                ? loc.tr('cta_apply')
+                                                : loc.tr('cta_buy_ticket'),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: ctaDisabled ? AppColors.textMuted : Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13,
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(width: 6),
                                 Icon(
-                                  isRegistered ? Icons.check : Icons.north_east,
-                                  color: Colors.white,
+                                  registrationClosed
+                                      ? Icons.lock_outline
+                                      : registrationUri == null
+                                          ? Icons.link_off
+                                          : Icons.north_east,
+                                  color: ctaDisabled ? AppColors.textMuted : Colors.white,
                                   size: 16,
                                 ),
                               ],
@@ -1012,7 +1112,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                     performer.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textPrimary,
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
@@ -1022,7 +1122,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                     const SizedBox(height: 2),
                     Text(
                       performer.role!,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 12,
                       ),
@@ -1033,13 +1133,13 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
             ),
             Text(
               loc.tr('performer_more'),
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.primaryLight,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),
             ),
-            const Icon(
+            Icon(
               Icons.chevron_right,
               color: AppColors.primaryLight,
               size: 18,
@@ -1055,7 +1155,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
     required String title,
     required String value,
     required String subtitle,
-    Color subtitleColor = AppColors.textMuted,
+    Color? subtitleColor,
   }) {
     return Container(
       padding: const EdgeInsets.all(12),
@@ -1078,12 +1178,12 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
           const Spacer(),
           Text(
             title,
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+            style: TextStyle(color: AppColors.textMuted, fontSize: 10),
           ),
           const SizedBox(height: 2),
           Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textPrimary,
               fontWeight: FontWeight.bold,
               fontSize: 13,
@@ -1095,7 +1195,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
           Text(
             subtitle,
             style: TextStyle(
-              color: subtitleColor,
+              color: (subtitleColor ?? AppColors.textMuted),
               fontSize: 10,
               fontWeight: FontWeight.w500,
             ),
@@ -1129,7 +1229,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.primaryLight,
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
@@ -1144,7 +1244,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
           const SizedBox(height: 10),
           Text(
             content,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textPrimary,
               fontSize: 13,
               height: 1.5,

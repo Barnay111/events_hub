@@ -57,7 +57,6 @@ class EventItem {
   final bool _isOpenRegistration;
   final int viewsCount;
   final int registrationsCount;
-  final int spotsRemaining;
   final List<String> categories;
   final List<String> tags;
   final String publicationStatus; // 'PUBLISHED', 'PENDING_REVIEW', 'DRAFT'
@@ -65,6 +64,8 @@ class EventItem {
   final DateTime? endAt;
   final DateTime? registrationDeadline;
   final List<Performer> performers;
+  /// Сайт организатора, где подают заявку или покупают билеты. В приложении регистрации нет.
+  final String? sourceUrl;
 
   EventItem({
     required this.id,
@@ -91,7 +92,6 @@ class EventItem {
     this._isOpenRegistration = true,
     this.viewsCount = 142,
     this.registrationsCount = 38,
-    this.spotsRemaining = 18,
     required this.categories,
     required this.tags,
     this.publicationStatus = 'PUBLISHED',
@@ -99,6 +99,7 @@ class EventItem {
     this.endAt,
     this.registrationDeadline,
     this.performers = const [],
+    this.sourceUrl,
   });
 
   DateTime get _now => ClockService.instance.now;
@@ -128,6 +129,15 @@ class EventItem {
   }
 
   bool get hasEnded => startAt != null && EventDateFormat.hasEnded(startAt!, endAt, _now);
+
+  /// [sourceUrl] как ссылка http(s); без схемы считаем https. null, если ссылки нет или она битая.
+  Uri? get registrationUri {
+    final raw = sourceUrl?.trim();
+    if (raw == null || raw.isEmpty) return null;
+    final uri = Uri.tryParse(raw.contains('://') ? raw : 'https://$raw');
+    if (uri == null || !(uri.scheme == 'http' || uri.scheme == 'https') || uri.host.isEmpty) return null;
+    return uri;
+  }
 
   bool get isOpenRegistration =>
       _isOpenRegistration && !hasEnded && (registrationDeadline == null || registrationDeadline!.isAfter(_now));
@@ -200,6 +210,7 @@ class EventItem {
               .where((p) => p.name.isNotEmpty)
               .toList() ??
           const [],
+      sourceUrl: json['sourceUrl']?.toString(),
     );
   }
 
@@ -232,5 +243,6 @@ class EventItem {
         'endAt': endAt?.toUtc().toIso8601String(),
         'registrationDeadline': registrationDeadline?.toUtc().toIso8601String(),
         'performers': performers.map((p) => p.toJson()).toList(),
+        'sourceUrl': sourceUrl,
       };
 }

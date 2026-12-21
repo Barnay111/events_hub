@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+
 import '../models/event.dart';
 import '../services/localization_service.dart';
-import '../services/mock_data.dart';
+import '../services/api_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/favorite_button.dart';
 import '../widgets/city_selector.dart';
@@ -23,6 +24,50 @@ class _FeedScreenState extends State<FeedScreen> {
   bool withPrizes = false;
   String searchQuery = '';
 
+  List<EventItem> _events = [];
+  bool _loading = true;
+  bool _hasError = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadEvents();
+  }
+
+  Future<void> _loadEvents() async {
+    setState(() {
+      _loading = true;
+      _hasError = false;
+    });
+    try {
+      final events = await ApiService.instance.fetchFeed();
+      if (!mounted) return;
+      setState(() {
+        _events = events;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _hasError = true;
+      });
+    }
+  }
+
+  /// Ближайшее событие — для блока анонса, только без фильтров и поиска.
+  EventItem? get _featured {
+    final noFilters =
+        selectedCategory == 'Все' &&
+        searchQuery.trim().isEmpty &&
+        !onlyFree &&
+        !openRegistration &&
+        !withPrizes;
+    if (!noFilters) return null;
+    final list = filteredEvents;
+    return list.isEmpty ? null : list.first;
+  }
+
   final List<String> categories = [
     'Все',
     'IT & Хакатоны',
@@ -31,11 +76,11 @@ class _FeedScreenState extends State<FeedScreen> {
     'Гранты & Бизнес',
     'Образование',
     'Спорт',
-    'Культура'
+    'Культура',
   ];
 
   List<EventItem> get filteredEvents {
-    final upcoming = MockDataService.feedEvents.where((event) => !event.hasEnded).toList()
+    final upcoming = _events.where((event) => !event.hasEnded).toList()
       ..sort((a, b) {
         if (a.startAt == null) return 1;
         if (b.startAt == null) return -1;
@@ -54,27 +99,99 @@ class _FeedScreenState extends State<FeedScreen> {
 
       // 2. Category Pill Filter
       if (selectedCategory != 'Все') {
-        final matchesCategory = event.categories.any((cat) {
-          final catLower = cat.toLowerCase();
-          if (selectedCategory == 'IT & Хакатоны' && (catLower == 'it' || catLower == 'хакатон' || catLower == 'smartcity')) return true;
-          if (selectedCategory == 'Концерты' && (catLower == 'концерты' || catLower == 'концерт' || catLower == 'музыка')) return true;
-          if (selectedCategory == 'Юмор & Стендап' && (catLower == 'юмор' || catLower == 'стендап' || catLower == 'комедия')) return true;
-          if (selectedCategory == 'Гранты & Бизнес' && (catLower == 'гранты' || catLower == 'бизнес' || catLower == 'стартап')) return true;
-          if (selectedCategory == 'Образование' && (catLower == 'образование' || catLower == 'сертификат')) return true;
-          if (selectedCategory == 'Спорт' && (catLower == 'спорт' || catLower == 'турнир' || catLower == 'марафон')) return true;
-          if (selectedCategory == 'Культура' && (catLower == 'культура' || catLower == 'театр' || catLower == 'музыка')) return true;
-          return catLower == selectedCategory.toLowerCase();
-        }) || event.tags.any((tag) {
-          final tagLower = tag.toLowerCase();
-          if (selectedCategory == 'IT & Хакатоны' && (tagLower.contains('it') || tagLower.contains('хакатон') || tagLower.contains('smartcity'))) return true;
-          if (selectedCategory == 'Концерты' && (tagLower.contains('концерт') || tagLower.contains('музык') || tagLower.contains('шоу'))) return true;
-          if (selectedCategory == 'Юмор & Стендап' && (tagLower.contains('юмор') || tagLower.contains('стендап') || tagLower.contains('комед') || tagLower.contains('қабырға'))) return true;
-          if (selectedCategory == 'Гранты & Бизнес' && (tagLower.contains('грант') || tagLower.contains('бизнес') || tagLower.contains('стартап'))) return true;
-          if (selectedCategory == 'Образование' && (tagLower.contains('образовани') || tagLower.contains('сертификат') || tagLower.contains('воркшоп'))) return true;
-          if (selectedCategory == 'Спорт' && (tagLower.contains('спорт') || tagLower.contains('марафон') || tagLower.contains('турнир'))) return true;
-          if (selectedCategory == 'Культура' && (tagLower.contains('культура') || tagLower.contains('театр') || tagLower.contains('музык') || tagLower.contains('концерт'))) return true;
-          return false;
-        });
+        final matchesCategory =
+            event.categories.any((cat) {
+              final catLower = cat.toLowerCase();
+              if (selectedCategory == 'IT & Хакатоны' &&
+                  (catLower == 'it' ||
+                      catLower == 'хакатон' ||
+                      catLower == 'smartcity')) {
+                return true;
+              }
+              if (selectedCategory == 'Концерты' &&
+                  (catLower == 'концерты' ||
+                      catLower == 'концерт' ||
+                      catLower == 'музыка')) {
+                return true;
+              }
+              if (selectedCategory == 'Юмор & Стендап' &&
+                  (catLower == 'юмор' ||
+                      catLower == 'стендап' ||
+                      catLower == 'комедия')) {
+                return true;
+              }
+              if (selectedCategory == 'Гранты & Бизнес' &&
+                  (catLower == 'гранты' ||
+                      catLower == 'бизнес' ||
+                      catLower == 'стартап')) {
+                return true;
+              }
+              if (selectedCategory == 'Образование' &&
+                  (catLower == 'образование' || catLower == 'сертификат')) {
+                return true;
+              }
+              if (selectedCategory == 'Спорт' &&
+                  (catLower == 'спорт' ||
+                      catLower == 'турнир' ||
+                      catLower == 'марафон')) {
+                return true;
+              }
+              if (selectedCategory == 'Культура' &&
+                  (catLower == 'культура' ||
+                      catLower == 'театр' ||
+                      catLower == 'музыка')) {
+                return true;
+              }
+              return catLower == selectedCategory.toLowerCase();
+            }) ||
+            event.tags.any((tag) {
+              final tagLower = tag.toLowerCase();
+              if (selectedCategory == 'IT & Хакатоны' &&
+                  (tagLower.contains('it') ||
+                      tagLower.contains('хакатон') ||
+                      tagLower.contains('smartcity'))) {
+                return true;
+              }
+              if (selectedCategory == 'Концерты' &&
+                  (tagLower.contains('концерт') ||
+                      tagLower.contains('музык') ||
+                      tagLower.contains('шоу'))) {
+                return true;
+              }
+              if (selectedCategory == 'Юмор & Стендап' &&
+                  (tagLower.contains('юмор') ||
+                      tagLower.contains('стендап') ||
+                      tagLower.contains('комед') ||
+                      tagLower.contains('қабырға'))) {
+                return true;
+              }
+              if (selectedCategory == 'Гранты & Бизнес' &&
+                  (tagLower.contains('грант') ||
+                      tagLower.contains('бизнес') ||
+                      tagLower.contains('стартап'))) {
+                return true;
+              }
+              if (selectedCategory == 'Образование' &&
+                  (tagLower.contains('образовани') ||
+                      tagLower.contains('сертификат') ||
+                      tagLower.contains('воркшоп'))) {
+                return true;
+              }
+              if (selectedCategory == 'Спорт' &&
+                  (tagLower.contains('спорт') ||
+                      tagLower.contains('марафон') ||
+                      tagLower.contains('турнир'))) {
+                return true;
+              }
+              if (selectedCategory == 'Культура' &&
+                  (tagLower.contains('культура') ||
+                      tagLower.contains('театр') ||
+                      tagLower.contains('музык') ||
+                      tagLower.contains('концерт'))) {
+                return true;
+              }
+              return false;
+            });
         if (!matchesCategory) return false;
       }
 
@@ -97,701 +214,841 @@ class _FeedScreenState extends State<FeedScreen> {
         return Scaffold(
           backgroundColor: AppColors.background,
           body: SafeArea(
-            child: CustomScrollView(
-              physics: const BouncingScrollPhysics(),
-              slivers: [
-                // Top App Bar
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    child: Row(
-                      children: [
-                        // Logo Icon
-                        Container(
-                          width: 38,
-                          height: 38,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppColors.cardBorder),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.primary.withValues(alpha: 0.35),
-                                blurRadius: 10,
-                                offset: const Offset(0, 3),
-                              )
-                            ],
-                          ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(11),
-                            child: Image.asset(
-                              'assets/images/jiyn_logo.jpg',
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'TOLQYN',
-                              style: TextStyle(
-                                color: AppColors.textMuted,
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 1.5,
-                              ),
-                            ),
-                            const CitySelectorDropdown(),
-                          ],
-                        ),
-                        const Spacer(),
-                        // Language Dropdown Selector
-                        const LanguageSelectorDropdown(compact: true),
-                        const SizedBox(width: 8),
-                        // Notification Bell with Badge
-                        Stack(
-                          children: [
-                            Container(
-                              width: 38,
-                              height: 38,
-                              decoration: BoxDecoration(
-                                color: AppColors.card,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: AppColors.cardBorder),
-                              ),
-                              child: const Icon(Icons.notifications_outlined, color: AppColors.textPrimary, size: 20),
-                            ),
-                            Positioned(
-                              right: 8,
-                              top: 8,
-                              child: Container(
-                                width: 8,
-                                height: 8,
-                                decoration: const BoxDecoration(
-                                  color: AppColors.primaryLight,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
+            child: RefreshIndicator(
+              onRefresh: _loadEvents,
+              color: AppColors.primaryLight,
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(
+                  parent: BouncingScrollPhysics(),
                 ),
-
-            // Search Bar & Filter Button
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Container(
-                        height: 48,
-                        decoration: BoxDecoration(
-                          color: AppColors.surface,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: AppColors.cardBorder),
-                        ),
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.search, color: AppColors.textMuted, size: 20),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: TextField(
-                                style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
-                                decoration: const InputDecoration(
-                                  hintText: 'Поиск событий, хакатонов, грантов...',
-                                  hintStyle: TextStyle(color: AppColors.textMuted, fontSize: 13),
-                                  border: InputBorder.none,
-                                  isDense: true,
-                                ),
-                                onChanged: (val) {
-                                  setState(() => searchQuery = val);
-                                },
-                              ),
-                            ),
-                          ],
-                        ),
+                slivers: [
+                  // Top App Bar
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: AppColors.card,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: AppColors.cardBorder),
-                      ),
-                      child: const Icon(Icons.tune, color: AppColors.textPrimary, size: 20),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            // Horizontal Category Pills
-            SliverToBoxAdapter(
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                physics: const BouncingScrollPhysics(),
-                child: Row(
-                  children: categories.map((cat) {
-                    final isSelected = selectedCategory == cat;
-                    return GestureDetector(
-                      onTap: () => setState(() => selectedCategory = cat),
-                      child: Container(
-                        margin: const EdgeInsets.only(right: 8),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: isSelected ? AppColors.primary : AppColors.card,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: isSelected ? AppColors.primaryLight : AppColors.cardBorder,
-                          ),
-                        ),
-                        child: Text(
-                          cat == 'Все' ? loc.tr('cat_all') : (cat == 'IT & Хакатоны' ? loc.tr('cat_it') : (cat == 'Концерты' ? loc.tr('cat_concerts') : (cat == 'Образование' ? loc.tr('cat_edu') : (cat == 'Спорт' ? loc.tr('cat_sport') : (cat == 'Культура' ? loc.tr('cat_culture') : (cat == 'Гранты & Бизнес' ? loc.tr('cat_grants') : cat)))))),
-                          style: TextStyle(
-                            color: isSelected ? Colors.white : AppColors.textSecondary,
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ),
-              ),
-            ),
-
-            // Quick Filter Toggle Badges
-            SliverToBoxAdapter(
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                child: Row(
-                  children: [
-                    _buildQuickFilterChip(
-                      label: 'Только бесплатные',
-                      icon: Icons.circle,
-                      iconColor: AppColors.emerald,
-                      isActive: onlyFree,
-                      onTap: () => setState(() => onlyFree = !onlyFree),
-                    ),
-                    _buildQuickFilterChip(
-                      label: 'Открыт прием заявок',
-                      icon: Icons.access_time_filled,
-                      iconColor: AppColors.primaryLight,
-                      isActive: openRegistration,
-                      onTap: () => setState(() => openRegistration = !openRegistration),
-                    ),
-                    _buildQuickFilterChip(
-                      label: 'С призами',
-                      icon: Icons.emoji_events,
-                      iconColor: Colors.amber,
-                      isActive: withPrizes,
-                      onTap: () => setState(() => withPrizes = !withPrizes),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            if (selectedCategory == 'Все' || selectedCategory == 'IT & Хакатоны') ...[
-              const SliverToBoxAdapter(child: SizedBox(height: 16)),
-
-              // Section Header: ГОРЯЧИЙ АНОНС НЕДЕЛИ
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: const [
-                      Row(
+                      child: Row(
                         children: [
-                          Icon(Icons.circle, color: AppColors.primaryLight, size: 8),
-                          SizedBox(width: 6),
-                          Text(
-                            'ГОРЯЧИЙ АНОНС НЕДЕЛИ',
-                            style: TextStyle(
-                              color: AppColors.primaryLight,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 1.1,
-                            ),
-                          ),
-                        ],
-                      ),
-                      Text(
-                        'Kyzylorda Hub',
-                        style: TextStyle(color: AppColors.textMuted, fontSize: 12),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              // Hot Featured Banner Card
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  child: GestureDetector(
-                    onTap: () => widget.onEventSelected(MockDataService.featuredEvent),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: AppColors.card,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: AppColors.cardBorder),
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Image Stack
-                          Stack(
-                            children: [
-                              Image.network(
-                                MockDataService.featuredEvent.imageUrl,
-                                height: 190,
-                                width: double.infinity,
-                                fit: BoxFit.cover,
-                              ),
-                              Container(
-                                height: 190,
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: [
-                                      Colors.transparent,
-                                      AppColors.card.withValues(alpha: 0.95),
-                                    ],
-                                    begin: Alignment.topCenter,
-                                    end: Alignment.bottomCenter,
+                          // Logo Icon
+                          Container(
+                            width: 38,
+                            height: 38,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: AppColors.cardBorder),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.primary.withValues(
+                                    alpha: 0.35,
                                   ),
-                                ),
-                              ),
-                              // Top Overlaid Badges
-                              Positioned(
-                                top: 12,
-                                left: 12,
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.primary,
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      child: const Text('IT', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11)),
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.emerald,
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      child: const Text('3 500 000 ₸', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11)),
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                      decoration: BoxDecoration(
-                                        color: Colors.black.withValues(alpha: 0.6),
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      child: const Text('Бесплатно', style: TextStyle(color: Colors.white, fontSize: 11)),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              // Bookmark Top Right
-                              Positioned(
-                                top: 12,
-                                right: 12,
-                                child: FavoriteButton(event: MockDataService.featuredEvent, iconSize: 20),
-                              ),
-                              // Countdown Banner at bottom of image
-                              Positioned(
-                                bottom: 10,
-                                left: 12,
-                                right: 12,
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Expanded(
-                                      child: Row(
-                                        children: [
-                                          const Icon(Icons.access_time, color: AppColors.emerald, size: 14),
-                                          const SizedBox(width: 4),
-                                          Expanded(
-                                            child: Text(
-                                              MockDataService.featuredEvent.registrationCountdown,
-                                              style: const TextStyle(
-                                                color: AppColors.emerald,
-                                                fontSize: 11,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      MockDataService.featuredEvent.dates,
-                                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-
-                          // Title & Subtitle Info
-                          Padding(
-                            padding: const EdgeInsets.all(14),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text(
-                                  'KYZYLORDA HUB & IT PARK',
-                                  style: TextStyle(
-                                    color: AppColors.textMuted,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                    letterSpacing: 1.1,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                const Text(
-                                  'Kyzylorda TechCup 2025: Smart City Solutions',
-                                  style: TextStyle(
-                                    color: AppColors.textPrimary,
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                    height: 1.25,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Row(
-                                  children: const [
-                                    Icon(Icons.location_on_outlined, color: AppColors.primaryLight, size: 14),
-                                    SizedBox(width: 4),
-                                    Expanded(
-                                      child: Text(
-                                        'Офлайн · IT Park Kyzylorda, ул. Айтеке би, 28',
-                                        style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 14),
-
-                                // CTA Action Buttons
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Container(
-                                        height: 44,
-                                        decoration: BoxDecoration(
-                                          gradient: AppColors.primaryGradient,
-                                          borderRadius: BorderRadius.circular(12),
-                                        ),
-                                        child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.center,
-                                          children: const [
-                                            Text(
-                                              'Подать заявку',
-                                              style: TextStyle(
-                                                color: Colors.white,
-                                                fontWeight: FontWeight.bold,
-                                                fontSize: 14,
-                                              ),
-                                            ),
-                                            SizedBox(width: 6),
-                                            Icon(Icons.arrow_forward, color: Colors.white, size: 16),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Container(
-                                      width: 44,
-                                      height: 44,
-                                      decoration: BoxDecoration(
-                                        color: AppColors.surface,
-                                        borderRadius: BorderRadius.circular(12),
-                                        border: Border.all(color: AppColors.cardBorder),
-                                      ),
-                                      child: const Icon(Icons.share_outlined, color: AppColors.textPrimary, size: 18),
-                                    ),
-                                  ],
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 3),
                                 ),
                               ],
                             ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(11),
+                              child: Image.asset(
+                                'assets/images/jiyn_logo.jpg',
+                                fit: BoxFit.cover,
+                              ),
+                            ),
                           ),
+                          const SizedBox(width: 12),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'TOLQYN',
+                                style: TextStyle(
+                                  color: AppColors.textMuted,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 1.5,
+                                ),
+                              ),
+                              const CitySelectorDropdown(),
+                            ],
+                          ),
+                          const Spacer(),
+                          // Language Dropdown Selector
+                          const LanguageSelectorDropdown(compact: true),
                         ],
                       ),
                     ),
                   ),
-                ),
-              ),
-            ],
 
-            const SliverToBoxAdapter(child: SizedBox(height: 12)),
-
-            // Section Header: СОБЫТИЯ И ДЕДЛАЙНЫ
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'СОБЫТИЯ И ДЕДЛАЙНЫ',
-                      style: TextStyle(
-                        color: AppColors.textMuted,
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1.1,
+                  // Search Bar & Filter Button
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
                       ),
-                    ),
-                    Text(
-                      'Смотреть все (${filteredEvents.length})',
-                      style: const TextStyle(
-                        color: AppColors.primaryLight,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            // Event Cards List or Empty State
-            filteredEvents.isEmpty
-                ? SliverToBoxAdapter(
-                    child: Container(
-                      margin: const EdgeInsets.all(16),
-                      padding: const EdgeInsets.all(24),
-                      decoration: BoxDecoration(
-                        color: AppColors.card,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppColors.cardBorder),
-                      ),
-                      child: Column(
+                      child: Row(
                         children: [
-                          const Icon(Icons.filter_alt_off_outlined, color: AppColors.textMuted, size: 44),
-                          const SizedBox(height: 12),
-                          const Text(
-                            'Мероприятия не найдены',
-                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
-                          ),
-                          const SizedBox(height: 6),
-                          const Text(
-                            'По выбранным фильтрам нет актуальных событий. Попробуйте сбросить фильтры.',
-                            style: TextStyle(color: AppColors.textMuted, fontSize: 12),
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 16),
-                          GestureDetector(
-                            onTap: () {
-                              setState(() {
-                                selectedCategory = 'Все';
-                                searchQuery = '';
-                                onlyFree = false;
-                                openRegistration = false;
-                                withPrizes = false;
-                              });
-                            },
+                          Expanded(
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                              height: 48,
                               decoration: BoxDecoration(
-                                color: AppColors.primary,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: const Text('Сбросить фильтры', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                : SliverList(
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) {
-                        final event = filteredEvents[index];
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                          child: GestureDetector(
-                            onTap: () => widget.onEventSelected(event),
-                            child: Container(
-                              padding: const EdgeInsets.all(14),
-                              decoration: BoxDecoration(
-                                color: AppColors.card,
-                                borderRadius: BorderRadius.circular(16),
+                                color: AppColors.surface,
+                                borderRadius: BorderRadius.circular(14),
                                 border: Border.all(color: AppColors.cardBorder),
                               ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                              ),
+                              child: Row(
                                 children: [
-                                  // Category Tags & Bookmark
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Row(
-                                        children: event.categories.map((cat) {
-                                          final isCert = cat == 'Сертификат';
-                                          final isIT = cat == 'IT' || cat == 'Хакатон';
-                                          return Container(
-                                            margin: const EdgeInsets.only(right: 6),
-                                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                            decoration: BoxDecoration(
-                                              color: isIT
-                                                  ? AppColors.primary
-                                                  : (isCert
-                                                      ? AppColors.emerald.withValues(alpha: 0.2)
-                                                      : AppColors.chipBackground),
-                                              borderRadius: BorderRadius.circular(8),
-                                            ),
-                                            child: Text(
-                                              cat,
-                                              style: TextStyle(
-                                                color: isCert ? AppColors.emerald : Colors.white,
-                                                fontSize: 11,
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                            ),
-                                          );
-                                        }).toList(),
-                                      ),
-                                      FavoriteButton(
-                                        event: event,
-                                        size: 32,
-                                        radius: 8,
-                                        background: AppColors.chipBackground,
-                                        inactiveColor: AppColors.textSecondary,
-                                      ),
-                                    ],
+                                  Icon(
+                                    Icons.search,
+                                    color: AppColors.textMuted,
+                                    size: 20,
                                   ),
-
-                                  const SizedBox(height: 10),
-
-                                  // Event Title
-                                  Text(
-                                    event.title,
-                                    style: const TextStyle(
-                                      color: AppColors.textPrimary,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                      height: 1.25,
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: TextField(
+                                      style: TextStyle(
+                                        color: AppColors.textPrimary,
+                                        fontSize: 14,
+                                      ),
+                                      decoration: InputDecoration(
+                                        hintText: 'Поиск событий, хакатонов, грантов...',
+                                        hintStyle: TextStyle(
+                                          color: AppColors.textMuted,
+                                          fontSize: 13,
+                                        ),
+                                        border: InputBorder.none,
+                                        isDense: true,
+                                      ),
+                                      onChanged: (val) {
+                                        setState(() => searchQuery = val);
+                                      },
                                     ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    event.organizerName,
-                                    style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
-                                  ),
-                                  const SizedBox(height: 12),
-
-                                  // Details Row (Format & Date)
-                                  Row(
-                                    children: [
-                                      Icon(
-                                        event.format == 'Онлайн' ? Icons.videocam_outlined : Icons.apartment_outlined,
-                                        color: AppColors.textMuted,
-                                        size: 14,
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Expanded(
-                                        child: Text(
-                                          event.location,
-                                          style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      const Icon(Icons.calendar_today_outlined, color: AppColors.textMuted, size: 14),
-                                      const SizedBox(width: 4),
-                                      Text(
-                                        event.dates,
-                                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
-                                      ),
-                                    ],
-                                  ),
-
-                                  const SizedBox(height: 12),
-                                  const Divider(color: AppColors.cardBorder, height: 1),
-                                  const SizedBox(height: 10),
-
-                                  // Bottom Status & Link
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Expanded(
-                                        child: Row(
-                                          children: [
-                                            const Icon(Icons.circle, color: AppColors.emerald, size: 8),
-                                            const SizedBox(width: 6),
-                                            Expanded(
-                                              child: Text(
-                                                '${event.daysLeft} · ${event.price}',
-                                                style: const TextStyle(
-                                                  color: AppColors.emerald,
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Row(
-                                        children: const [
-                                          Text(
-                                            'Детали',
-                                            style: TextStyle(
-                                              color: AppColors.primaryLight,
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                          Icon(Icons.chevron_right, color: AppColors.primaryLight, size: 16),
-                                        ],
-                                      ),
-                                    ],
                                   ),
                                 ],
                               ),
                             ),
                           ),
-                        );
-                      },
-                      childCount: filteredEvents.length,
+                        ],
+                      ),
                     ),
                   ),
 
-            const SliverToBoxAdapter(child: SizedBox(height: 30)),
-          ],
+                  // Horizontal Category Pills
+                  SliverToBoxAdapter(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      physics: const BouncingScrollPhysics(),
+                      child: Row(
+                        children: categories.map((cat) {
+                          final isSelected = selectedCategory == cat;
+                          return GestureDetector(
+                            onTap: () => setState(() => selectedCategory = cat),
+                            child: Container(
+                              margin: const EdgeInsets.only(right: 8),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 10,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? AppColors.primary
+                                    : AppColors.card,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: isSelected
+                                      ? AppColors.primaryLight
+                                      : AppColors.cardBorder,
+                                ),
+                              ),
+                              child: Text(
+                                cat == 'Все'
+                                    ? loc.tr('cat_all')
+                                    : (cat == 'IT & Хакатоны'
+                                          ? loc.tr('cat_it')
+                                          : (cat == 'Концерты'
+                                                ? loc.tr('cat_concerts')
+                                                : (cat == 'Образование'
+                                                      ? loc.tr('cat_edu')
+                                                      : (cat == 'Спорт'
+                                                            ? loc.tr(
+                                                                'cat_sport',
+                                                              )
+                                                            : (cat == 'Культура'
+                                                                  ? loc.tr(
+                                                                      'cat_culture',
+                                                                    )
+                                                                  : (cat == 'Гранты & Бизнес'
+                                                                        ? loc.tr(
+                                                                            'cat_grants',
+                                                                          )
+                                                                        : cat)))))),
+                                style: TextStyle(
+                                  color: isSelected
+                                      ? Colors.white
+                                      : AppColors.textSecondary,
+                                  fontWeight: isSelected
+                                      ? FontWeight.bold
+                                      : FontWeight.w500,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                  ),
+
+                  // Quick Filter Toggle Badges
+                  SliverToBoxAdapter(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 4,
+                      ),
+                      child: Row(
+                        children: [
+                          _buildQuickFilterChip(
+                            label: 'Только бесплатные',
+                            icon: Icons.circle,
+                            iconColor: AppColors.emerald,
+                            isActive: onlyFree,
+                            onTap: () => setState(() => onlyFree = !onlyFree),
+                          ),
+                          _buildQuickFilterChip(
+                            label: 'Открыт прием заявок',
+                            icon: Icons.access_time_filled,
+                            iconColor: AppColors.primaryLight,
+                            isActive: openRegistration,
+                            onTap: () => setState(
+                              () => openRegistration = !openRegistration,
+                            ),
+                          ),
+                          _buildQuickFilterChip(
+                            label: 'С призами',
+                            icon: Icons.emoji_events,
+                            iconColor: Colors.amber,
+                            isActive: withPrizes,
+                            onTap: () =>
+                                setState(() => withPrizes = !withPrizes),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  if (_featured != null) ...[
+                    const SliverToBoxAdapter(child: SizedBox(height: 16)),
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 6,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.circle,
+                              color: AppColors.primaryLight,
+                              size: 8,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              'БЛИЖАЙШЕЕ СОБЫТИЕ',
+                              style: TextStyle(
+                                color: AppColors.primaryLight,
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 1.1,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    SliverToBoxAdapter(child: _buildFeaturedCard(_featured!)),
+                  ],
+
+                  const SliverToBoxAdapter(child: SizedBox(height: 12)),
+
+                  // Section Header: СОБЫТИЯ И ДЕДЛАЙНЫ
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'СОБЫТИЯ И ДЕДЛАЙНЫ',
+                            style: TextStyle(
+                              color: AppColors.textMuted,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 1.1,
+                            ),
+                          ),
+                          Text(
+                            'Смотреть все (${filteredEvents.length})',
+                            style: TextStyle(
+                              color: AppColors.primaryLight,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  // Event Cards List, Loading, Error or Empty State
+                  _loading
+                      ? SliverToBoxAdapter(
+                          child: Padding(
+                            padding: const EdgeInsets.all(40),
+                            child: Center(
+                              child: CircularProgressIndicator(
+                                color: AppColors.primaryLight,
+                              ),
+                            ),
+                          ),
+                        )
+                      : _hasError
+                      ? SliverToBoxAdapter(child: _buildErrorState(loc))
+                      : filteredEvents.isEmpty
+                      ? SliverToBoxAdapter(
+                          child: Container(
+                            margin: const EdgeInsets.all(16),
+                            padding: const EdgeInsets.all(24),
+                            decoration: BoxDecoration(
+                              color: AppColors.card,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: AppColors.cardBorder),
+                            ),
+                            child: Column(
+                              children: [
+                                Icon(
+                                  Icons.filter_alt_off_outlined,
+                                  color: AppColors.textMuted,
+                                  size: 44,
+                                ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  'Мероприятия не найдены',
+                                  style: TextStyle(
+                                    color: AppColors.textPrimary,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 15,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  'По выбранным фильтрам нет актуальных событий. Попробуйте сбросить фильтры.',
+                                  style: TextStyle(
+                                    color: AppColors.textMuted,
+                                    fontSize: 12,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                                const SizedBox(height: 16),
+                                GestureDetector(
+                                  onTap: () {
+                                    setState(() {
+                                      selectedCategory = 'Все';
+                                      searchQuery = '';
+                                      onlyFree = false;
+                                      openRegistration = false;
+                                      withPrizes = false;
+                                    });
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 8,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primary,
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: const Text(
+                                      'Сбросить фильтры',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                      : SliverList(
+                          delegate: SliverChildBuilderDelegate((
+                            context,
+                            index,
+                          ) {
+                            final event = filteredEvents[index];
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 6,
+                              ),
+                              child: GestureDetector(
+                                onTap: () => widget.onEventSelected(event),
+                                child: Container(
+                                  padding: const EdgeInsets.all(14),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.card,
+                                    borderRadius: BorderRadius.circular(16),
+                                    border: Border.all(
+                                      color: AppColors.cardBorder,
+                                    ),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      // Category Tags & Bookmark
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Row(
+                                            children: event.categories.map((
+                                              cat,
+                                            ) {
+                                              final isCert =
+                                                  cat == 'Сертификат';
+                                              final isIT =
+                                                  cat == 'IT' ||
+                                                  cat == 'Хакатон';
+                                              return Container(
+                                                margin: const EdgeInsets.only(
+                                                  right: 6,
+                                                ),
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 10,
+                                                      vertical: 4,
+                                                    ),
+                                                decoration: BoxDecoration(
+                                                  color: isIT
+                                                      ? AppColors.primary
+                                                      : (isCert
+                                                            ? AppColors.emerald
+                                                                  .withValues(
+                                                                    alpha: 0.2,
+                                                                  )
+                                                            : AppColors
+                                                                  .chipBackground),
+                                                  borderRadius:
+                                                      BorderRadius.circular(8),
+                                                ),
+                                                child: Text(
+                                                  cat,
+                                                  style: TextStyle(
+                                                    color: isCert
+                                                        ? AppColors.emerald
+                                                        : (isIT
+                                                              ? Colors.white
+                                                              : AppColors
+                                                                    .textPrimary),
+                                                    fontSize: 11,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                                ),
+                                              );
+                                            }).toList(),
+                                          ),
+                                          FavoriteButton(
+                                            event: event,
+                                            size: 32,
+                                            radius: 8,
+                                            background:
+                                                AppColors.chipBackground,
+                                            inactiveColor:
+                                                AppColors.textSecondary,
+                                          ),
+                                        ],
+                                      ),
+
+                                      const SizedBox(height: 10),
+
+                                      // Event Title
+                                      Text(
+                                        event.title,
+                                        style: TextStyle(
+                                          color: AppColors.textPrimary,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
+                                          height: 1.25,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        event.organizerName,
+                                        style: TextStyle(
+                                          color: AppColors.textMuted,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 12),
+
+                                      // Details Row (Format & Date)
+                                      Row(
+                                        children: [
+                                          Icon(
+                                            event.format == 'Онлайн'
+                                                ? Icons.videocam_outlined
+                                                : Icons.apartment_outlined,
+                                            color: AppColors.textMuted,
+                                            size: 14,
+                                          ),
+                                          const SizedBox(width: 4),
+                                          Expanded(
+                                            child: Text(
+                                              event.location,
+                                              style: TextStyle(
+                                                color: AppColors.textSecondary,
+                                                fontSize: 12,
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Icon(
+                                            Icons.calendar_today_outlined,
+                                            color: AppColors.textMuted,
+                                            size: 14,
+                                          ),
+                                          const SizedBox(width: 4),
+                                          Text(
+                                            event.dates,
+                                            style: TextStyle(
+                                              color: AppColors.textSecondary,
+                                              fontSize: 12,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+
+                                      const SizedBox(height: 12),
+                                      Divider(
+                                        color: AppColors.cardBorder,
+                                        height: 1,
+                                      ),
+                                      const SizedBox(height: 10),
+
+                                      // Bottom Status & Link
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Expanded(
+                                            child: Row(
+                                              children: [
+                                                Icon(
+                                                  Icons.circle,
+                                                  color: AppColors.emerald,
+                                                  size: 8,
+                                                ),
+                                                const SizedBox(width: 6),
+                                                Expanded(
+                                                  child: Text(
+                                                    '${event.daysLeft} · ${event.price}',
+                                                    style: TextStyle(
+                                                      color: AppColors.emerald,
+                                                      fontSize: 12,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                    ),
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Row(
+                                            children: [
+                                              Text(
+                                                'Детали',
+                                                style: TextStyle(
+                                                  color: AppColors.primaryLight,
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                              Icon(
+                                                Icons.chevron_right,
+                                                color: AppColors.primaryLight,
+                                                size: 16,
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            );
+                          }, childCount: filteredEvents.length),
+                        ),
+
+                  const SliverToBoxAdapter(child: SizedBox(height: 30)),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildErrorState(LocalizationService loc) {
+    return Container(
+      margin: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.cardBorder),
+      ),
+      child: Column(
+        children: [
+          Icon(Icons.cloud_off_outlined, color: AppColors.textMuted, size: 44),
+          const SizedBox(height: 12),
+          Text(
+            loc.tr('calendar_load_error'),
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.bold,
+              fontSize: 15,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 12),
+          TextButton.icon(
+            onPressed: _loadEvents,
+            icon: Icon(Icons.refresh, color: AppColors.primaryLight),
+            label: Text(
+              loc.tr('retry'),
+              style: TextStyle(color: AppColors.primaryLight),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFeaturedCard(EventItem event) {
+    final badges = <Widget>[
+      if (event.categories.isNotEmpty)
+        _badge(event.categories.first, AppColors.primary, bold: true),
+      if (event.hasPrizes && event.prizePool.isNotEmpty)
+        _badge(event.prizePool, AppColors.emerald, bold: true),
+      _badge(event.price, Colors.black.withValues(alpha: 0.6)),
+    ];
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: GestureDetector(
+        onTap: () => widget.onEventSelected(event),
+        child: Container(
+          decoration: BoxDecoration(
+            color: AppColors.card,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.cardBorder),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Stack(
+                children: [
+                  Image.network(
+                    event.imageUrl,
+                    height: 190,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) =>
+                        Container(height: 190, color: AppColors.surface),
+                  ),
+                  Container(
+                    height: 190,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          Colors.transparent,
+                          AppColors.card.withValues(alpha: 0.95),
+                        ],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 12,
+                    left: 12,
+                    right: 56,
+                    child: Wrap(spacing: 6, runSpacing: 6, children: badges),
+                  ),
+                  Positioned(
+                    top: 12,
+                    right: 12,
+                    child: FavoriteButton(event: event, iconSize: 20),
+                  ),
+                  Positioned(
+                    bottom: 10,
+                    left: 12,
+                    right: 12,
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.access_time,
+                          color: AppColors.emerald,
+                          size: 14,
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            event.registrationCountdown,
+                            style: TextStyle(
+                              color: AppColors.emerald,
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          event.dates,
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      event.organizerName.toUpperCase(),
+                      style: TextStyle(
+                        color: AppColors.textMuted,
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1.1,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      event.title,
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        height: 1.25,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.location_on_outlined,
+                          color: AppColors.primaryLight,
+                          size: 14,
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            '${event.format} · ${event.location}',
+                            style: TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 12,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Container(
+                      height: 44,
+                      decoration: BoxDecoration(
+                        gradient: AppColors.primaryGradient,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'Подробнее',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                            ),
+                          ),
+                          SizedBox(width: 6),
+                          Icon(
+                            Icons.arrow_forward,
+                            color: Colors.white,
+                            size: 16,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
-      },
+  }
+
+  Widget _badge(String text, Color color, {bool bold = false}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          color: Colors.white,
+          fontWeight: bold ? FontWeight.bold : FontWeight.normal,
+          fontSize: 11,
+        ),
+      ),
     );
   }
 
@@ -808,7 +1065,9 @@ class _FeedScreenState extends State<FeedScreen> {
         margin: const EdgeInsets.only(right: 8),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: isActive ? AppColors.primary.withValues(alpha: 0.25) : AppColors.surface,
+          color: isActive
+              ? AppColors.primary.withValues(alpha: 0.25)
+              : AppColors.surface,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: isActive ? AppColors.primaryLight : AppColors.cardBorder,
@@ -822,7 +1081,9 @@ class _FeedScreenState extends State<FeedScreen> {
             Text(
               label,
               style: TextStyle(
-                color: isActive ? AppColors.textPrimary : AppColors.textSecondary,
+                color: isActive
+                    ? AppColors.textPrimary
+                    : AppColors.textSecondary,
                 fontSize: 12,
                 fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
               ),
