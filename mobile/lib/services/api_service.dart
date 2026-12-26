@@ -11,19 +11,38 @@ class ApiService {
   factory ApiService() => instance;
   ApiService._internal();
 
-  /// Адрес сервера задаётся при сборке:
-  /// flutter build ipa --dart-define=SERVER_URL=https://api.example.kz
+  /// Боевой сервер по умолчанию; для локальной разработки:
+  /// flutter run --dart-define=SERVER_URL=http://localhost:8080
   static const String serverUrl = String.fromEnvironment(
     'SERVER_URL',
-    defaultValue: 'http://localhost:8080',
+    defaultValue: 'https://tolqyn.lunarteam.kz',
   );
   static const String baseUrl = '$serverUrl/api/v1';
 
   static const String privacyPolicyUrl = '$serverUrl/legal/privacy.html';
   static const String termsUrl = '$serverUrl/legal/terms.html';
 
+  /// Документы на языке интерфейса: privacy.html (ru), privacy-kk.html, privacy-en.html.
+  static String legalUrl(String page, String language) {
+    final suffix = switch (language.toLowerCase()) {
+      'kk' => '-kk',
+      'en' => '-en',
+      _ => '',
+    };
+    return '$serverUrl/legal/$page$suffix.html';
+  }
+
   /// Куда приходят жалобы на события (тот же адрес, что в политике конфиденциальности).
-  static const String supportEmail = String.fromEnvironment('SUPPORT_EMAIL', defaultValue: 'daniilghost1804@gmail.com');
+  static const String supportEmail = String.fromEnvironment('SUPPORT_EMAIL', defaultValue: 'tolqynsupport@gmail.com');
+
+  /// Телефон и WhatsApp поддержки (те же, что на сайте и в документах).
+  static const String supportPhone = '+77083974456';
+  static const String supportPhoneDisplay = '+7 708 397 44 56';
+  static const String whatsappUrl = 'https://wa.me/77083974456';
+
+  /// Ссылка на чат WhatsApp с уже набранным сообщением.
+  static Uri whatsappWithText(String text) =>
+      Uri.parse('$whatsappUrl?text=${Uri.encodeComponent(text)}');
 
   Map<String, String> get _headers => {
     'Content-Type': 'application/json',

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../services/theme_service.dart';
 
@@ -43,6 +42,13 @@ class AppColors {
 }
 
 class AppTheme {
+  // Шрифты вшиты в assets/fonts (OFL), из сети ничего не грузится.
+  // В Outfit нет кириллицы — русский и казахский текст заголовков рисуется вшитым Inter.
+  static TextStyle _outfit(Color color, FontWeight weight) =>
+      TextStyle(fontFamily: 'Outfit', fontFamilyFallback: const ['Inter'], color: color, fontWeight: weight);
+  static TextStyle _inter(Color color, FontWeight weight) =>
+      TextStyle(fontFamily: 'Inter', color: color, fontWeight: weight);
+
   /// Тема для текущего режима; [AppColors] уже отдаёт нужную палитру.
   static ThemeData get current {
     final dark = ThemeService.instance.isDark;
@@ -57,12 +63,12 @@ class AppTheme {
         onSurface: AppColors.textPrimary,
       ),
       textTheme: base.textTheme.copyWith(
-        displayLarge: GoogleFonts.outfit(color: AppColors.textPrimary, fontWeight: FontWeight.bold),
-        displayMedium: GoogleFonts.outfit(color: AppColors.textPrimary, fontWeight: FontWeight.bold),
-        titleLarge: GoogleFonts.outfit(color: AppColors.textPrimary, fontWeight: FontWeight.w600),
-        titleMedium: GoogleFonts.inter(color: AppColors.textPrimary, fontWeight: FontWeight.w600),
-        bodyLarge: GoogleFonts.inter(color: AppColors.textPrimary),
-        bodyMedium: GoogleFonts.inter(color: AppColors.textSecondary),
+        displayLarge: _outfit(AppColors.textPrimary, FontWeight.bold),
+        displayMedium: _outfit(AppColors.textPrimary, FontWeight.bold),
+        titleLarge: _outfit(AppColors.textPrimary, FontWeight.w600),
+        titleMedium: _inter(AppColors.textPrimary, FontWeight.w600),
+        bodyLarge: _inter(AppColors.textPrimary, FontWeight.normal),
+        bodyMedium: _inter(AppColors.textSecondary, FontWeight.normal),
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.background,

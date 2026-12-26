@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -9,10 +10,21 @@ import 'theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  _registerFontLicenses();
   await ThemeService.instance.load();
   ClockService.instance.start();
   await FavoritesService.instance.load();
   runApp(const EventHubApp());
+}
+
+/// Лицензии вшитых шрифтов попадают в стандартный экран лицензий Flutter.
+void _registerFontLicenses() {
+  LicenseRegistry.addLicense(() async* {
+    for (final family in ['Inter', 'Outfit']) {
+      final text = await rootBundle.loadString('assets/fonts/OFL-$family.txt');
+      yield LicenseEntryWithLineBreaks([family], text);
+    }
+  });
 }
 
 class EventHubApp extends StatefulWidget {

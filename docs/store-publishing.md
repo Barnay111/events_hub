@@ -18,20 +18,30 @@ grep -n "\[[^]]*\]" static/legal/*.html
 
 ## 2. Ссылки для консолей магазинов
 
-Домена пока нет: HTTPS даёт Vercel, который проксирует `/legal` и `/api` на сервер (деплой — `docs/deploy.md` в [tolqyn-backend](https://github.com/Barnay111/tolqyn-backend)):
+API и правовые страницы — на `tolqyn.lunarteam.kz` (Caddy + Cloudflare). Сайт — на Vercel, он проксирует `/api` и `/legal` на тот же сервер:
 
 | Поле | URL |
 |---|---|
-| Privacy Policy URL (Apple и Google) | `https://tolqyn-nine.vercel.app/legal/privacy.html` |
-| Terms of Use / EULA (Apple, поле «License Agreement» или описание) | `https://tolqyn-nine.vercel.app/legal/terms.html` |
-| Support URL (Apple, обязательно) | страница с контактами или `mailto:` на сайте |
+| Privacy Policy URL (Apple и Google) | `https://tolqyn.lunarteam.kz/legal/privacy.html` |
+| Terms of Use / EULA (Apple, поле «License Agreement» или описание) | `https://tolqyn.lunarteam.kz/legal/terms.html` |
+| Support URL (Apple, обязательно) | `https://tolqyn-nine.vercel.app/support` |
+| Marketing URL (Apple) / сайт (Google) | `https://tolqyn-nine.vercel.app` |
 
-Сборка с боевым адресом:
+Боевой адрес зашит по умолчанию (`https://tolqyn.lunarteam.kz`), `--dart-define=SERVER_URL=...` нужен только для локального сервера:
 
 ```bash
-flutter build appbundle --dart-define=SERVER_URL=https://<домен>
-flutter build ipa       --dart-define=SERVER_URL=https://<домен>
+flutter build appbundle --release
+flutter build ipa       --release
 ```
+
+### Контакты поддержки (везде одинаковые)
+
+| Канал | Значение |
+|---|---|
+| Email | `tolqynsupport@gmail.com` |
+| Телефон и WhatsApp | `+7 708 397 44 56` |
+
+Указаны: сайт (подвал, `/support`), политика, соглашение, страница удаления аккаунта, приложение (Настройки → «Связаться с нами», жалобы). В App Store Connect — App Review Information → Contact; в Play Console — Store settings → Contact details.
 
 ## 3. Apple — App Privacy (App Store Connect → App Privacy)
 
@@ -56,24 +66,22 @@ flutter build ipa       --dart-define=SERVER_URL=https://<домен>
 
 Также в Play Console: Content rating (анкета IARC), Target audience (13+, не «для детей»), Ads — No, App access — **«All functionality is available without special access»** (тестовый логин не нужен).
 
-## 5. Что уже сделано в коде
+## 5. Что уже сделано
 
-- Мобильное приложение без входа: лента и календарь по выбранному городу, избранное — локально (`shared_preferences`), экран «Настройки» — язык, город, «Политика конфиденциальности», «Пользовательское соглашение».
-- Создание ивентов и модерация — только в веб-кабинете (`/organizer/*`, `/admin/*` закрыты авторизацией на бэкенде).
-- Публичные страницы `/legal/privacy.html`, `terms.html`, `delete-account.html` (+ EN-версии) — последняя для аккаунтов организаторов в веб-кабинете.
-- Android: разрешение `INTERNET` в основном манифесте (раньше было только в debug — релиз не ходил бы в сеть).
-- Адрес сервера задаётся через `--dart-define=SERVER_URL`.
-- Веб-кабинет: обязательная галочка согласия при регистрации.
+- Приложение без входа: лента и календарь по городу, избранное локально (`shared_preferences`). «Настройки»: язык, город, тема, «Связаться с нами» (WhatsApp, звонок, почта), политика и соглашение на языке интерфейса (RU/KK/EN).
+- Жалобы (Guideline 1.2): кнопка «Пожаловаться» на карточке события — письмо модератору, без почтового приложения — WhatsApp. Разбирать в течение 24 ч.
+- Шрифты Inter и Outfit вшиты в `assets/fonts` (OFL, лицензии в экране лицензий), из сети ничего не грузится.
+- Адрес сервера по умолчанию — `https://tolqyn.lunarteam.kz`.
+- Подпись Android: ключ загрузки `~/keys/tolqyn-upload.jks`, `android/key.properties` (не в git). Пароль — в `~/keys/tolqyn-upload-ПАРОЛЬ.txt`: перенесите его в менеджер паролей, а `.jks` — в облако.
+- Правовые страницы в tolqyn-backend: политика и соглашение на RU/KK/EN, удаление аккаунта организатора, единый стиль и контакты.
+- Сайт (tolqyn-web): главная, `/support`, кабинет на `/cabinet`.
+- Тексты карточек и заметка для ревьюера — [store-listing.md](store-listing.md).
 
 ## 6. Что ещё блокирует публикацию
 
-1. ~~Профиль-заглушка и демо-ивенты~~ — убраны; лента и календарь грузят данные с сервера, при ошибке — экран «Повторить».
-2. **Если в мобильном появится регистрация:** вернуть анкеты из разделов 3–4 к варианту «собираем email/имя», галочка согласия с документами на экране регистрации и кнопка «Удалить аккаунт», вызывающая `DELETE /users/me` напрямую в приложении (сейчас она открывает веб-страницу — допустимо, но прямой вызов надёжнее для ревью).
-3. ~~Жалобы на контент (Guideline 1.2)~~ — кнопка «Пожаловаться» (флажок) на карточке мероприятия, письмо модератору. Жалобы нужно разбирать в течение 24 ч.
-4. **Подпись Android-релиза:** конфиг готов, осталось создать upload keystore и `key.properties` — см. [release-signing.md](release-signing.md).
-5. **HTTPS.** iOS (ATS) блокирует `http://`. Пока домена нет, `SERVER_URL=https://tolqyn-nine.vercel.app` (Vercel проксирует на сервер). Бэкенд должен быть запущен, иначе лента пустая и ревью не пройти.
-6. ~~Push-переключатель в Профиле~~ — убран вместе с профилем.
-7. **Google Fonts** грузится из сети. Лучше вшить шрифты в `assets` и выставить `GoogleFonts.config.allowRuntimeFetching = false` — тогда пункт о Google можно убрать из политики.
-8. **Иконки и сплэш** — проверить, что стоят свои, а не дефолтные Flutter; скриншоты для 6.7"/6.5" iPhone и телефона Android; описание на ru/kk/en.
-9. **Google Play, личный аккаунт разработчика:** перед продакшеном обязателен закрытый тест — 12 тестировщиков в течение 14 дней.
-10. **Казахская версия документов.** Сейчас RU (основная) и EN. Для аудитории РК желательно добавить KK.
+1. **Сервер и деплой.** Купить сервер (2 vCPU / 2–4 ГБ / 40+ ГБ, РК), направить домен, развернуть бэкенд, базу и сайт. До этого новые политика, сайт и контакты есть только локально. После переезда обновить ссылки здесь и в `store-listing.md`.
+2. **Контент.** Опубликованных событий **ноль** — с пустой лентой ревью не пройти. Опубликовать 10–20 реальных мероприятий через кабинет, затем снять скриншоты.
+3. **Аккаунты разработчика** (Apple $99/год, Google $25) на имя Нурмухаммеда Бостана. Google, личный аккаунт: закрытый тест — 12 тестировщиков 14 дней, начинать как можно раньше.
+4. **Скриншоты** iPhone 6.9" и Android, баннер Play 1024×500 — после появления событий.
+5. **Android-инструменты:** установить cmdline-tools в Android Studio и принять лицензии (`flutter doctor --android-licenses`) — иначе в AAB остаются отладочные символы (сборка рабочая, но ~53 МБ).
+6. **Если в приложении появится регистрация:** вернуть анкеты разделов 3–4 к «собираем email/имя», галочку согласия и кнопку «Удалить аккаунт» прямо в приложении.

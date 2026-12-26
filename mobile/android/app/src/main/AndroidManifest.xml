@@ -48,6 +48,11 @@
             <action android:name="android.intent.action.VIEW"/>
             <data android:scheme="https"/>
         </intent>
+        <!-- url_launcher: звонок в поддержку -->
+        <intent>
+            <action android:name="android.intent.action.DIAL"/>
+            <data android:scheme="tel"/>
+        </intent>
         <!-- url_launcher: письмо модератору с жалобой на событие -->
         <intent>
             <action android:name="android.intent.action.SENDTO"/>

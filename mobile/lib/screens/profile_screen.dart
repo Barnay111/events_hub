@@ -154,12 +154,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
               const SizedBox(height: 24),
 
+              // Contacts: support channels (same as on the website and in the legal pages)
+              Text(loc.tr('contact_section').toUpperCase(), style: TextStyle(color: AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 1.1)),
+              const SizedBox(height: 10),
+              _buildLinkRow(Icons.chat_outlined, loc.tr('contact_whatsapp'), () => _openUrl(ApiService.whatsappUrl),
+                  subtitle: ApiService.supportPhoneDisplay),
+              const SizedBox(height: 10),
+              _buildLinkRow(Icons.phone_outlined, loc.tr('contact_call'), () => _openUrl('tel:${ApiService.supportPhone}'),
+                  subtitle: ApiService.supportPhoneDisplay),
+              const SizedBox(height: 10),
+              _buildLinkRow(Icons.mail_outline, loc.tr('contact_email'), () => _openUrl('mailto:${ApiService.supportEmail}'),
+                  subtitle: ApiService.supportEmail),
+
+              const SizedBox(height: 24),
+
               // Legal: required for App Store / Google Play review
               Text(loc.tr('legal_section').toUpperCase(), style: TextStyle(color: AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 1.1)),
               const SizedBox(height: 10),
-              _buildLinkRow(Icons.privacy_tip_outlined, loc.tr('privacy_policy'), () => _openUrl(ApiService.privacyPolicyUrl)),
+              _buildLinkRow(Icons.privacy_tip_outlined, loc.tr('privacy_policy'), () => _openUrl(ApiService.legalUrl('privacy', loc.currentLanguage))),
               const SizedBox(height: 10),
-              _buildLinkRow(Icons.description_outlined, loc.tr('terms_of_use'), () => _openUrl(ApiService.termsUrl)),
+              _buildLinkRow(Icons.description_outlined, loc.tr('terms_of_use'), () => _openUrl(ApiService.legalUrl('terms', loc.currentLanguage))),
               const SizedBox(height: 30),
             ],
           ),
@@ -201,7 +215,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildLinkRow(IconData icon, String title, VoidCallback onTap) {
+  Widget _buildLinkRow(IconData icon, String title, VoidCallback onTap, {String? subtitle}) {
     final color = AppColors.textPrimary;
     return GestureDetector(
       onTap: onTap,
@@ -217,7 +231,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
           children: [
             Icon(icon, color: AppColors.textMuted, size: 18),
             const SizedBox(width: 10),
-            Expanded(child: Text(title, style: TextStyle(color: color, fontWeight: FontWeight.w500, fontSize: 14))),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: TextStyle(color: color, fontWeight: FontWeight.w500, fontSize: 14)),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 2),
+                    Text(subtitle, style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
+                  ],
+                ],
+              ),
+            ),
             Icon(Icons.chevron_right, color: AppColors.textMuted, size: 18),
           ],
         ),
@@ -227,7 +252,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _openUrl(String url) async {
     final messenger = ScaffoldMessenger.of(context);
-    final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    var ok = false;
+    try {
+      ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    } catch (_) {}
     if (!ok) {
       messenger.showSnackBar(SnackBar(content: Text(LocalizationService.instance.tr('link_open_error'))));
     }

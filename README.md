@@ -21,8 +21,8 @@ flutter run --dart-define=SERVER_URL=http://localhost:8080   # бэкенд ло
 
 ```bash
 cd mobile
-flutter build ipa       --release --dart-define=SERVER_URL=https://tolqyn-nine.vercel.app
-flutter build appbundle --release --dart-define=SERVER_URL=https://tolqyn-nine.vercel.app
+flutter build ipa       --release   # сервер по умолчанию — https://tolqyn.lunarteam.kz
+flutter build appbundle --release   # сервер по умолчанию — https://tolqyn.lunarteam.kz
 ```
 
 - Подпись Android: [docs/release-signing.md](docs/release-signing.md)

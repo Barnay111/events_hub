@@ -78,12 +78,13 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
     if (reason == null || !mounted) return;
 
     final event = widget.event;
+    final details = 'Событие: ${event.title}\nID: ${event.id}\nОрганизатор: ${event.organizerName}\nПричина: $reason';
     final uri = Uri(
       scheme: 'mailto',
       path: ApiService.supportEmail,
       query: _encodeQuery({
         'subject': 'Tolqyn: жалоба на событие ${event.id}',
-        'body': 'Событие: ${event.title}\nID: ${event.id}\nОрганизатор: ${event.organizerName}\nПричина: $reason\n\nКомментарий:\n',
+        'body': '$details\n\nКомментарий:\n',
       }),
     );
     final messenger = ScaffoldMessenger.of(context);
@@ -92,9 +93,18 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
       ok = await launchUrl(uri);
     } catch (_) {}
     if (!ok) {
+      // нет почтового приложения — та же жалоба в WhatsApp
+      try {
+        ok = await launchUrl(
+          ApiService.whatsappWithText('Tolqyn: жалоба на событие\n$details'),
+          mode: LaunchMode.externalApplication,
+        );
+      } catch (_) {}
+    }
+    if (!ok) {
       messenger.showSnackBar(
         SnackBar(
-          content: Text('${loc.tr('report_no_mail')}${ApiService.supportEmail}'),
+          content: Text('${loc.tr('report_no_mail')}${ApiService.supportEmail}, WhatsApp ${ApiService.supportPhoneDisplay}'),
           duration: const Duration(seconds: 8),
         ),
       );
