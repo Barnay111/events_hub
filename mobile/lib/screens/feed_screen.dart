@@ -578,8 +578,9 @@ class _FeedScreenState extends State<FeedScreen> {
                                           if (event.imageUrl.trim().isNotEmpty) ...[
                                             EventPosterThumb(
                                               imageUrl: event.imageUrl,
+                                              width: 100,
                                             ),
-                                            const SizedBox(width: 12),
+                                            const SizedBox(width: 14),
                                           ],
                                           Expanded(
                                             child: Column(
