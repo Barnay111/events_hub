@@ -26,9 +26,9 @@ storeFile=/Users/<you>/keys/tolqyn-upload.jks
 
 ```bash
 cd mobile
-flutter build appbundle --release   # сервер по умолчанию — https://tolqyn.lunarteam.kz
+flutter build appbundle --release   # сервер по умолчанию — https://api.tolqynapp.kz
 # iOS (только iPhone, портрет):
-flutter build ipa --release   # сервер по умолчанию — https://tolqyn.lunarteam.kz
+flutter build ipa --release   # сервер по умолчанию — https://api.tolqynapp.kz
 ```
 
 Можно также передать `--dart-define=SUPPORT_EMAIL=...`: на этот адрес уходят жалобы

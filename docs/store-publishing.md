@@ -18,16 +18,16 @@ grep -n "\[[^]]*\]" static/legal/*.html
 
 ## 2. Ссылки для консолей магазинов
 
-API и правовые страницы — на `tolqyn.lunarteam.kz` (Caddy + Cloudflare). Сайт — на Vercel, он проксирует `/api` и `/legal` на тот же сервер:
+API, база и правовые страницы — на `api.tolqynapp.kz` (сервер 78.40.109.251, PS Cloud, Алматы; HTTPS — Caddy/Let's Encrypt). Сайт — на `tolqynapp.kz` (сервер 193.150.144.71), он проксирует `/api` и `/legal` на API. Ночные копии базы забирает сервер сайта (хранятся 14 дней).
 
 | Поле | URL |
 |---|---|
-| Privacy Policy URL (Apple и Google) | `https://tolqyn.lunarteam.kz/legal/privacy.html` |
-| Terms of Use / EULA (Apple, поле «License Agreement» или описание) | `https://tolqyn.lunarteam.kz/legal/terms.html` |
-| Support URL (Apple, обязательно) | `https://tolqyn-nine.vercel.app/support` |
-| Marketing URL (Apple) / сайт (Google) | `https://tolqyn-nine.vercel.app` |
+| Privacy Policy URL (Apple и Google) | `https://api.tolqynapp.kz/legal/privacy.html` |
+| Terms of Use / EULA (Apple, поле «License Agreement» или описание) | `https://api.tolqynapp.kz/legal/terms.html` |
+| Support URL (Apple, обязательно) | `https://tolqynapp.kz/support` |
+| Marketing URL (Apple) / сайт (Google) | `https://tolqynapp.kz` |
 
-Боевой адрес зашит по умолчанию (`https://tolqyn.lunarteam.kz`), `--dart-define=SERVER_URL=...` нужен только для локального сервера:
+Боевой адрес зашит по умолчанию (`https://api.tolqynapp.kz`), `--dart-define=SERVER_URL=...` нужен только для локального сервера:
 
 ```bash
 flutter build appbundle --release
@@ -71,7 +71,7 @@ flutter build ipa       --release
 - Приложение без входа: лента и календарь по городу, избранное локально (`shared_preferences`). «Настройки»: язык, город, тема, «Связаться с нами» (WhatsApp, звонок, почта), политика и соглашение на языке интерфейса (RU/KK/EN).
 - Жалобы (Guideline 1.2): кнопка «Пожаловаться» на карточке события — письмо модератору, без почтового приложения — WhatsApp. Разбирать в течение 24 ч.
 - Шрифты Inter и Outfit вшиты в `assets/fonts` (OFL, лицензии в экране лицензий), из сети ничего не грузится.
-- Адрес сервера по умолчанию — `https://tolqyn.lunarteam.kz`.
+- Адрес сервера по умолчанию — `https://api.tolqynapp.kz`.
 - Подпись Android: ключ загрузки `~/keys/tolqyn-upload.jks`, `android/key.properties` (не в git). Пароль — в `~/keys/tolqyn-upload-ПАРОЛЬ.txt`: перенесите его в менеджер паролей, а `.jks` — в облако.
 - Правовые страницы в tolqyn-backend: политика и соглашение на RU/KK/EN, удаление аккаунта организатора, единый стиль и контакты.
 - Сайт (tolqyn-web): главная, `/support`, кабинет на `/cabinet`.

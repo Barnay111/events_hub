@@ -15,7 +15,7 @@ class ApiService {
   /// flutter run --dart-define=SERVER_URL=http://localhost:8080
   static const String serverUrl = String.fromEnvironment(
     'SERVER_URL',
-    defaultValue: 'https://tolqyn.lunarteam.kz',
+    defaultValue: 'https://api.tolqynapp.kz',
   );
   static const String baseUrl = '$serverUrl/api/v1';
 

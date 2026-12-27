@@ -7,7 +7,7 @@
 |---|---|
 | Мобильное приложение (Flutter) | этот репозиторий, папка [`mobile/`](mobile) |
 | API (Go) и деплой сервера | [tolqyn-backend](https://github.com/Barnay111/tolqyn-backend) |
-| Веб-кабинет организатора (React, Vercel) | [tolqyn-web](https://github.com/Barnay111/tolqyn-web) — https://tolqyn-nine.vercel.app |
+| Сайт и веб-кабинет организатора (React) | [tolqyn-web](https://github.com/Barnay111/tolqyn-web) — https://tolqynapp.kz |
 
 ## Запуск
 
@@ -21,8 +21,8 @@ flutter run --dart-define=SERVER_URL=http://localhost:8080   # бэкенд ло
 
 ```bash
 cd mobile
-flutter build ipa       --release   # сервер по умолчанию — https://tolqyn.lunarteam.kz
-flutter build appbundle --release   # сервер по умолчанию — https://tolqyn.lunarteam.kz
+flutter build ipa       --release   # сервер по умолчанию — https://api.tolqynapp.kz
+flutter build appbundle --release   # сервер по умолчанию — https://api.tolqynapp.kz
 ```
 
 - Подпись Android: [docs/release-signing.md](docs/release-signing.md)

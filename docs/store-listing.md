@@ -11,9 +11,9 @@ Google — название 30, краткое описание 80, полное
 | Категория (Google) | **Мероприятия** (Events) |
 | Возраст | Apple — 13+ (контент от организаторов, с модерацией); Google — анкета IARC, целевая аудитория 13+ |
 | Цена | Бесплатно, без встроенных покупок и рекламы |
-| Сайт | https://tolqyn-nine.vercel.app (до переезда на свой сервер) |
-| Support URL | https://tolqyn-nine.vercel.app/support |
-| Privacy Policy | https://tolqyn.lunarteam.kz/legal/privacy.html |
+| Сайт | https://tolqynapp.kz |
+| Support URL | https://tolqynapp.kz/support |
+| Privacy Policy | https://api.tolqynapp.kz/legal/privacy.html |
 | Контакты | tolqynsupport@gmail.com · +7 708 397 44 56 (телефон и WhatsApp) |
 | Copyright (Apple) | © 2026 Нурмухаммед Бостан |
 
@@ -51,7 +51,7 @@ Tolqyn — афиша мероприятий Кызылорды и других 
 Мероприятия публикуют организации — университеты, IT-сообщества, фонды, культурные центры. Каждая организация проходит проверку, а каждое событие — модерацию. Заметили нарушение — нажмите «Пожаловаться», мы разберём жалобу в течение 24 часов.
 
 ВЫ ОРГАНИЗАТОР?
-Публикуйте мероприятия бесплатно через кабинет организатора на сайте tolqyn-nine.vercel.app.
+Публикуйте мероприятия бесплатно через кабинет организатора на сайте tolqynapp.kz.
 
 Вопросы и предложения: tolqynsupport@gmail.com, WhatsApp +7 708 397 44 56.
 
@@ -89,7 +89,7 @@ Tolqyn — Қызылорда және Қазақстанның басқа қа�
 Іс-шараларды ұйымдар — университеттер, IT-қауымдастықтар, қорлар, мәдениет орталықтары жариялайды. Әр ұйым тексеруден, ал әр іс-шара модерациядан өтеді. Бұзушылықты байқасаңыз — «Шағымдану» батырмасын басыңыз, шағымды 24 сағат ішінде қараймыз.
 
 СІЗ ҰЙЫМДАСТЫРУШЫСЫЗ БА?
-Іс-шараларды tolqyn-nine.vercel.app сайтындағы ұйымдастырушы кабинеті арқылы тегін жариялаңыз.
+Іс-шараларды tolqynapp.kz сайтындағы ұйымдастырушы кабинеті арқылы тегін жариялаңыз.
 
 Сұрақтар мен ұсыныстар: tolqynsupport@gmail.com, WhatsApp +7 708 397 44 56.
 
@@ -127,7 +127,7 @@ VERIFIED ONLY
 Events are published by organizations — universities, IT communities, foundations, cultural centers. Every organization is verified and every event is moderated. See something wrong? Tap “Report” and we will review it within 24 hours.
 
 ARE YOU AN ORGANIZER?
-Publish events for free in the organizer cabinet at tolqyn-nine.vercel.app.
+Publish events for free in the organizer cabinet at tolqynapp.kz.
 
 Questions and ideas: tolqynsupport@gmail.com, WhatsApp +7 708 397 44 56.
 
@@ -138,9 +138,9 @@ Questions and ideas: tolqynsupport@gmail.com, WhatsApp +7 708 397 44 56.
 ```
 Tolqyn is a read-only events guide. There is no sign-up or login in the app: users pick a city and browse events; favorites are stored locally on the device. No demo account is needed — all features are available without signing in.
 
-Events are created by verified organizations in a separate web cabinet (https://tolqyn-nine.vercel.app/cabinet). Every organization and every event is reviewed by a moderator before it appears in the app.
+Events are created by verified organizations in a separate web cabinet (https://tolqynapp.kz/cabinet). Every organization and every event is reviewed by a moderator before it appears in the app.
 
-User-generated content safeguards (Guideline 1.2): every event page has a "Report" button (flag icon) that sends a report to our moderators by email or WhatsApp; reports are handled within 24 hours, offending content is removed and the organizer is blocked. Terms of Use with zero-tolerance rules: https://tolqyn.lunarteam.kz/legal/terms-en.html
+User-generated content safeguards (Guideline 1.2): every event page has a "Report" button (flag icon) that sends a report to our moderators by email or WhatsApp; reports are handled within 24 hours, offending content is removed and the organizer is blocked. Terms of Use with zero-tolerance rules: https://api.tolqynapp.kz/legal/terms-en.html
 
 Contact: tolqynsupport@gmail.com, +7 708 397 44 56 (phone/WhatsApp).
 ```
