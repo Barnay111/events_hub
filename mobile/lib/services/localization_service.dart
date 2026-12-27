@@ -40,6 +40,7 @@ class LocalizationService extends ChangeNotifier {
       'cat_sport': 'Спорт',
       'cat_culture': 'Культура',
       'cat_concerts': 'Концерты',
+      'cat_cinema': 'Кино',
       'cat_grants': 'Гранты',
       'filter_free': 'Бесплатно',
       'filter_open': 'Открыта регистрация',
@@ -185,6 +186,7 @@ class LocalizationService extends ChangeNotifier {
       'cat_sport': 'Спорт',
       'cat_culture': 'Мәдениет',
       'cat_concerts': 'Концерттер',
+      'cat_cinema': 'Кино',
       'cat_grants': 'Гранттар',
       'filter_free': 'Тегін',
       'filter_open': 'Тіркелу ашық',
@@ -330,6 +332,7 @@ class LocalizationService extends ChangeNotifier {
       'cat_sport': 'Sports',
       'cat_culture': 'Culture',
       'cat_concerts': 'Concerts',
+      'cat_cinema': 'Cinema',
       'cat_grants': 'Grants',
       'filter_free': 'Free',
       'filter_open': 'Registration Open',
@@ -460,5 +463,24 @@ class LocalizationService extends ChangeNotifier {
 
   String tr(String key) {
     return _translations[_currentLanguage]?[key] ?? _translations['ru']?[key] ?? key;
+  }
+
+  /// Категории ленты по кодам сервера, в нужном порядке.
+  static const feedCategoryCodes = ['cinema', 'concerts', 'culture', 'it-tech', 'education', 'business', 'sports'];
+
+  static const _categoryKeys = {
+    'cinema': 'cat_cinema',
+    'concerts': 'cat_concerts',
+    'culture': 'cat_culture',
+    'it-tech': 'cat_it',
+    'education': 'cat_edu',
+    'business': 'cat_biz',
+    'sports': 'cat_sport',
+  };
+
+  /// Название категории на текущем языке; неизвестный код — [fallback] (имя с сервера) или сам код.
+  String categoryLabel(String code, {String? fallback}) {
+    final key = _categoryKeys[code];
+    return key != null ? tr(key) : (fallback ?? code);
   }
 }

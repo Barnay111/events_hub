@@ -643,7 +643,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           ),
                           child: Text(
                             event.categories.isNotEmpty
-                                ? event.categories.first
+                                ? event.categoryLabels.first
                                 : 'Ивент',
                             style: TextStyle(
                               color: AppColors.primaryLight,

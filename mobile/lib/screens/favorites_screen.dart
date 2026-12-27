@@ -97,7 +97,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
                                       Row(
-                                        children: event.categories.map((cat) {
+                                        children: event.categoryLabels.map((cat) {
                                           return Container(
                                             margin: const EdgeInsets.only(right: 6),
                                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),

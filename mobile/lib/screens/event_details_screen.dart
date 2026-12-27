@@ -5,6 +5,7 @@ import '../models/event.dart';
 import '../services/api_service.dart';
 import '../services/localization_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/event_poster.dart';
 import '../widgets/favorite_button.dart';
 import '../widgets/language_selector.dart';
 import '../widgets/performer_sheet.dart';
@@ -227,20 +228,19 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                           clipBehavior: Clip.antiAlias,
                           child: Stack(
                             children: [
-                              Image.network(
-                                event.imageUrl,
-                                height: 220,
-                                width: double.infinity,
-                                fit: BoxFit.cover,
+                              EventPoster(
+                                imageUrl: event.imageUrl,
+                                height: 300,
                               ),
                               Container(
-                                height: 220,
+                                height: 300,
                                 decoration: BoxDecoration(
                                   gradient: LinearGradient(
                                     colors: [
                                       Colors.transparent,
                                       AppColors.card.withValues(alpha: 0.95),
                                     ],
+                                    stops: const [0.65, 1.0],
                                     begin: Alignment.topCenter,
                                     end: Alignment.bottomCenter,
                                   ),

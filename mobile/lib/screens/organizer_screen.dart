@@ -283,13 +283,20 @@ class _OrganizerScreenState extends State<OrganizerScreen> {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
-              child: Image.network(
-                event.imageUrl,
-                width: 64,
-                height: 64,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => Container(width: 64, height: 64, color: AppColors.surface),
-              ),
+              child: event.imageUrl.trim().isEmpty
+                  ? Container(
+                      width: 64,
+                      height: 64,
+                      color: AppColors.surface,
+                      child: Icon(Icons.event_outlined, color: AppColors.textMuted),
+                    )
+                  : Image.network(
+                      event.imageUrl,
+                      width: 64,
+                      height: 64,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Container(width: 64, height: 64, color: AppColors.surface),
+                    ),
             ),
             const SizedBox(width: 12),
             Expanded(

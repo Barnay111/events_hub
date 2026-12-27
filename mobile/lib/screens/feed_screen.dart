@@ -6,6 +6,7 @@ import '../services/api_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/favorite_button.dart';
 import '../widgets/city_selector.dart';
+import '../widgets/event_poster.dart';
 import '../widgets/language_selector.dart';
 
 class FeedScreen extends StatefulWidget {
@@ -18,7 +19,8 @@ class FeedScreen extends StatefulWidget {
 }
 
 class _FeedScreenState extends State<FeedScreen> {
-  String selectedCategory = 'Все';
+  /// Код категории сервера (`cinema`…); null — все события.
+  String? selectedCategory;
   bool onlyFree = false;
   bool openRegistration = false;
   bool withPrizes = false;
@@ -58,7 +60,7 @@ class _FeedScreenState extends State<FeedScreen> {
   /// Ближайшее событие — для блока анонса, только без фильтров и поиска.
   EventItem? get _featured {
     final noFilters =
-        selectedCategory == 'Все' &&
+        selectedCategory == null &&
         searchQuery.trim().isEmpty &&
         !onlyFree &&
         !openRegistration &&
@@ -67,17 +69,6 @@ class _FeedScreenState extends State<FeedScreen> {
     final list = filteredEvents;
     return list.isEmpty ? null : list.first;
   }
-
-  final List<String> categories = [
-    'Все',
-    'IT & Хакатоны',
-    'Концерты',
-    'Юмор & Стендап',
-    'Гранты & Бизнес',
-    'Образование',
-    'Спорт',
-    'Культура',
-  ];
 
   List<EventItem> get filteredEvents {
     final upcoming = _events.where((event) => !event.hasEnded).toList()
@@ -98,101 +89,8 @@ class _FeedScreenState extends State<FeedScreen> {
       }
 
       // 2. Category Pill Filter
-      if (selectedCategory != 'Все') {
-        final matchesCategory =
-            event.categories.any((cat) {
-              final catLower = cat.toLowerCase();
-              if (selectedCategory == 'IT & Хакатоны' &&
-                  (catLower == 'it' ||
-                      catLower == 'хакатон' ||
-                      catLower == 'smartcity')) {
-                return true;
-              }
-              if (selectedCategory == 'Концерты' &&
-                  (catLower == 'концерты' ||
-                      catLower == 'концерт' ||
-                      catLower == 'музыка')) {
-                return true;
-              }
-              if (selectedCategory == 'Юмор & Стендап' &&
-                  (catLower == 'юмор' ||
-                      catLower == 'стендап' ||
-                      catLower == 'комедия')) {
-                return true;
-              }
-              if (selectedCategory == 'Гранты & Бизнес' &&
-                  (catLower == 'гранты' ||
-                      catLower == 'бизнес' ||
-                      catLower == 'стартап')) {
-                return true;
-              }
-              if (selectedCategory == 'Образование' &&
-                  (catLower == 'образование' || catLower == 'сертификат')) {
-                return true;
-              }
-              if (selectedCategory == 'Спорт' &&
-                  (catLower == 'спорт' ||
-                      catLower == 'турнир' ||
-                      catLower == 'марафон')) {
-                return true;
-              }
-              if (selectedCategory == 'Культура' &&
-                  (catLower == 'культура' ||
-                      catLower == 'театр' ||
-                      catLower == 'музыка')) {
-                return true;
-              }
-              return catLower == selectedCategory.toLowerCase();
-            }) ||
-            event.tags.any((tag) {
-              final tagLower = tag.toLowerCase();
-              if (selectedCategory == 'IT & Хакатоны' &&
-                  (tagLower.contains('it') ||
-                      tagLower.contains('хакатон') ||
-                      tagLower.contains('smartcity'))) {
-                return true;
-              }
-              if (selectedCategory == 'Концерты' &&
-                  (tagLower.contains('концерт') ||
-                      tagLower.contains('музык') ||
-                      tagLower.contains('шоу'))) {
-                return true;
-              }
-              if (selectedCategory == 'Юмор & Стендап' &&
-                  (tagLower.contains('юмор') ||
-                      tagLower.contains('стендап') ||
-                      tagLower.contains('комед') ||
-                      tagLower.contains('қабырға'))) {
-                return true;
-              }
-              if (selectedCategory == 'Гранты & Бизнес' &&
-                  (tagLower.contains('грант') ||
-                      tagLower.contains('бизнес') ||
-                      tagLower.contains('стартап'))) {
-                return true;
-              }
-              if (selectedCategory == 'Образование' &&
-                  (tagLower.contains('образовани') ||
-                      tagLower.contains('сертификат') ||
-                      tagLower.contains('воркшоп'))) {
-                return true;
-              }
-              if (selectedCategory == 'Спорт' &&
-                  (tagLower.contains('спорт') ||
-                      tagLower.contains('марафон') ||
-                      tagLower.contains('турнир'))) {
-                return true;
-              }
-              if (selectedCategory == 'Культура' &&
-                  (tagLower.contains('культура') ||
-                      tagLower.contains('театр') ||
-                      tagLower.contains('музык') ||
-                      tagLower.contains('концерт'))) {
-                return true;
-              }
-              return false;
-            });
-        if (!matchesCategory) return false;
+      if (selectedCategory != null && !event.categoryCodes.contains(selectedCategory)) {
+        return false;
       }
 
       // 3. Quick Filter Options
@@ -347,7 +245,7 @@ class _FeedScreenState extends State<FeedScreen> {
                       ),
                       physics: const BouncingScrollPhysics(),
                       child: Row(
-                        children: categories.map((cat) {
+                        children: <String?>[null, ...LocalizationService.feedCategoryCodes].map((cat) {
                           final isSelected = selectedCategory == cat;
                           return GestureDetector(
                             onTap: () => setState(() => selectedCategory = cat),
@@ -369,27 +267,7 @@ class _FeedScreenState extends State<FeedScreen> {
                                 ),
                               ),
                               child: Text(
-                                cat == 'Все'
-                                    ? loc.tr('cat_all')
-                                    : (cat == 'IT & Хакатоны'
-                                          ? loc.tr('cat_it')
-                                          : (cat == 'Концерты'
-                                                ? loc.tr('cat_concerts')
-                                                : (cat == 'Образование'
-                                                      ? loc.tr('cat_edu')
-                                                      : (cat == 'Спорт'
-                                                            ? loc.tr(
-                                                                'cat_sport',
-                                                              )
-                                                            : (cat == 'Культура'
-                                                                  ? loc.tr(
-                                                                      'cat_culture',
-                                                                    )
-                                                                  : (cat == 'Гранты & Бизнес'
-                                                                        ? loc.tr(
-                                                                            'cat_grants',
-                                                                          )
-                                                                        : cat)))))),
+                                cat == null ? loc.tr('cat_all') : loc.categoryLabel(cat),
                                 style: TextStyle(
                                   color: isSelected
                                       ? Colors.white
@@ -565,7 +443,7 @@ class _FeedScreenState extends State<FeedScreen> {
                                 GestureDetector(
                                   onTap: () {
                                     setState(() {
-                                      selectedCategory = 'Все';
+                                      selectedCategory = null;
                                       searchQuery = '';
                                       onlyFree = false;
                                       openRegistration = false;
@@ -627,7 +505,7 @@ class _FeedScreenState extends State<FeedScreen> {
                                             MainAxisAlignment.spaceBetween,
                                         children: [
                                           Row(
-                                            children: event.categories.map((
+                                            children: event.categoryLabels.map((
                                               cat,
                                             ) {
                                               final isCert =
@@ -687,23 +565,44 @@ class _FeedScreenState extends State<FeedScreen> {
 
                                       const SizedBox(height: 10),
 
-                                      // Event Title
-                                      Text(
-                                        event.title,
-                                        style: TextStyle(
-                                          color: AppColors.textPrimary,
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold,
-                                          height: 1.25,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        event.organizerName,
-                                        style: TextStyle(
-                                          color: AppColors.textMuted,
-                                          fontSize: 12,
-                                        ),
+                                      // Poster thumbnail, title and organizer
+                                      Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          if (event.imageUrl.trim().isNotEmpty) ...[
+                                            EventPosterThumb(
+                                              imageUrl: event.imageUrl,
+                                            ),
+                                            const SizedBox(width: 12),
+                                          ],
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  event.title,
+                                                  style: TextStyle(
+                                                    color:
+                                                        AppColors.textPrimary,
+                                                    fontSize: 16,
+                                                    fontWeight: FontWeight.bold,
+                                                    height: 1.25,
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 4),
+                                                Text(
+                                                  event.organizerName,
+                                                  style: TextStyle(
+                                                    color: AppColors.textMuted,
+                                                    fontSize: 12,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                       const SizedBox(height: 12),
 
@@ -861,7 +760,7 @@ class _FeedScreenState extends State<FeedScreen> {
   Widget _buildFeaturedCard(EventItem event) {
     final badges = <Widget>[
       if (event.categories.isNotEmpty)
-        _badge(event.categories.first, AppColors.primary, bold: true),
+        _badge(event.categoryLabels.first, AppColors.primary, bold: true),
       if (event.hasPrizes && event.prizePool.isNotEmpty)
         _badge(event.prizePool, AppColors.emerald, bold: true),
       _badge(event.price, Colors.black.withValues(alpha: 0.6)),
@@ -882,22 +781,16 @@ class _FeedScreenState extends State<FeedScreen> {
             children: [
               Stack(
                 children: [
-                  Image.network(
-                    event.imageUrl,
-                    height: 190,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) =>
-                        Container(height: 190, color: AppColors.surface),
-                  ),
+                  EventPoster(imageUrl: event.imageUrl, height: 220),
                   Container(
-                    height: 190,
+                    height: 220,
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [
                           Colors.transparent,
                           AppColors.card.withValues(alpha: 0.95),
                         ],
+                        stops: const [0.6, 1.0],
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                       ),

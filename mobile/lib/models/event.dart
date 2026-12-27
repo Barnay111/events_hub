@@ -1,5 +1,6 @@
 import '../services/clock_service.dart';
 import '../services/event_date_format.dart';
+import '../services/localization_service.dart';
 
 /// Someone appearing at an event: the singer at a concert, a comedian, a speaker.
 class Performer {
@@ -34,6 +35,7 @@ class EventItem {
   final String id;
   final String title;
   final String description;
+  /// Постер или обложка; пустая строка — картинки нет.
   final String imageUrl;
   final String organizerName;
   final String? organizationId; // null for events without an organization (and mock data)
@@ -58,6 +60,8 @@ class EventItem {
   final int viewsCount;
   final int registrationsCount;
   final List<String> categories;
+  /// Коды категорий с сервера (`cinema`, `concerts`…) — по ним работает фильтр ленты.
+  final List<String> categoryCodes;
   final List<String> tags;
   final String publicationStatus; // 'PUBLISHED', 'PENDING_REVIEW', 'DRAFT'
   final DateTime? startAt; // local time; null for mock/seed events
@@ -93,6 +97,7 @@ class EventItem {
     this.viewsCount = 142,
     this.registrationsCount = 38,
     required this.categories,
+    this.categoryCodes = const [],
     required this.tags,
     this.publicationStatus = 'PUBLISHED',
     this.startAt,
@@ -103,6 +108,15 @@ class EventItem {
   });
 
   DateTime get _now => ClockService.instance.now;
+
+  /// Названия категорий на языке приложения (для событий с сервера — по кодам).
+  List<String> get categoryLabels {
+    if (categoryCodes.length != categories.length) return categories;
+    final loc = LocalizationService.instance;
+    return [
+      for (var i = 0; i < categories.length; i++) loc.categoryLabel(categoryCodes[i], fallback: categories[i]),
+    ];
+  }
 
   /// «18 – 19 декабря 2026»
   String get dates => startAt != null ? EventDateFormat.dateRange(startAt!, endAt) : _dates;
@@ -142,6 +156,16 @@ class EventItem {
   bool get isOpenRegistration =>
       _isOpenRegistration && !hasEnded && (registrationDeadline == null || registrationDeadline!.isAfter(_now));
 
+  /// 700.0 → «700 ₸», 1400 → «1 400 ₸» (тонкий неразрывный пробел между разрядами).
+  static String formatPrice(dynamic value) {
+    final number = value is num ? value : num.tryParse(value?.toString() ?? '');
+    if (number == null) return '${value ?? ''} ₸'.trim();
+    final whole = number.round() == number ? number.round().toString() : number.toStringAsFixed(2);
+    final parts = whole.split('.');
+    final digits = parts.first.replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => '\u202f');
+    return '${parts.length > 1 ? '$digits,${parts[1]}' : digits} ₸';
+  }
+
   static DateTime? _parseDate(dynamic value) {
     if (value == null) return null;
     return DateTime.tryParse(value.toString())?.toLocal();
@@ -178,7 +202,7 @@ class EventItem {
       id: json['id']?.toString() ?? '',
       title: json['title'] ?? '',
       description: json['description'] ?? '',
-      imageUrl: json['imageUrl'] ?? 'https://images.unsplash.com/photo-1531482615713-2afd69097998?q=80&w=1200',
+      imageUrl: json['imageUrl']?.toString() ?? '',
       organizerName: organizerName ?? 'Tolqyn',
       organizationId: organizationId,
       // only organizations that passed moderation can publish, so having one means it is verified
@@ -192,13 +216,16 @@ class EventItem {
       daysLeft: json['daysLeft']?.toString() ?? '',
       // priceLabel — готовая подпись из локального снимка (избранное)
       price: json['priceLabel']?.toString() ??
-          ((json['isFree'] == true || json['price'] == 0 || json['price'] == 0.0) ? 'Бесплатно' : '${json['price']} ₸'),
+          ((json['isFree'] == true || json['price'] == 0 || json['price'] == 0.0) ? 'Бесплатно' : formatPrice(json['price'])),
       prizePool: json['prizePool'] ?? '',
       isFree: json['isFree'] ?? (json['price'] == 0 || json['price'] == 0.0),
       hasCertificate: json['hasCertificate'] ?? false,
       hasPrizes: json['hasPrizes'] ?? false,
       isOpenRegistration: json['isOpenRegistration'] ?? true,
       categories: (json['categories'] as List?)?.map((e) => e is Map ? (e['name']?.toString() ?? '') : e.toString()).where((e) => e.isNotEmpty).toList() ?? ['Культура'],
+      categoryCodes: (json['categoryCodes'] as List?)?.map((e) => e.toString()).toList() ??
+          (json['categories'] as List?)?.whereType<Map>().map((e) => e['code']?.toString() ?? '').where((e) => e.isNotEmpty).toList() ??
+          const [],
       tags: (json['tags'] as List?)?.map((e) => e is Map ? (e['name']?.toString() ?? '') : e.toString()).where((e) => e.isNotEmpty).toList() ?? ['#Кызылорда'],
       publicationStatus: json['publicationStatus'] ?? 'PUBLISHED',
       startAt: startAt,
@@ -237,6 +264,7 @@ class EventItem {
         'hasPrizes': hasPrizes,
         'isOpenRegistration': _isOpenRegistration,
         'categories': categories,
+        'categoryCodes': categoryCodes,
         'tags': tags,
         'publicationStatus': publicationStatus,
         'startAt': startAt?.toUtc().toIso8601String(),
