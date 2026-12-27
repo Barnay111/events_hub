@@ -34,13 +34,25 @@ class _CalendarScreenState extends State<CalendarScreen> {
     _resetDays();
     selectedDate = today;
     ClockService.instance.addListener(_onClockTick);
+    CityService.instance.addListener(_onCityChanged);
     _loadEvents();
   }
 
   @override
   void dispose() {
     ClockService.instance.removeListener(_onClockTick);
+    CityService.instance.removeListener(_onCityChanged);
     super.dispose();
+  }
+
+  /// Город, для которого загружены события: сервер отдаёт события одного города.
+  String _loadedCity = CityService.instance.selectedCity.id;
+
+  void _onCityChanged() {
+    final city = CityService.instance.selectedCity.id;
+    if (city == _loadedCity) return;
+    _loadedCity = city;
+    _loadEvents();
   }
 
   void _resetDays() {

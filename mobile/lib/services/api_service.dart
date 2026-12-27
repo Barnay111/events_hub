@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../models/event.dart';
+import 'city_service.dart';
 import 'localization_service.dart';
 
 class ApiService {
@@ -48,13 +49,15 @@ class ApiService {
     'Accept-Language': LocalizationService.instance.currentLanguage,
   };
 
-  /// Предстоящие и идущие сейчас события для ленты, ближайшие первыми (до 100 штук).
+  /// Предстоящие и идущие сейчас события выбранного города, ближайшие первыми (до 100 штук).
+/// Город фильтрует сервер (cityCode), иначе события одного большого города вытеснили бы остальные.
   /// Бросает исключение при сетевой/HTTP-ошибке — экран показывает ошибку и «Повторить»,
   /// демо-данных в релизе нет.
   Future<List<EventItem>> fetchFeed() async {
     final uri = Uri.parse('$baseUrl/events').replace(
       queryParameters: {
         'activeFrom': DateTime.now().toUtc().toIso8601String(),
+        'cityCode': CityService.instance.selectedCity.id,
         'size': '100',
         'sort': 'startAt,asc',
       },
@@ -87,6 +90,7 @@ class ApiService {
         queryParameters: {
           'activeFrom': from.toUtc().toIso8601String(),
           'activeTo': to.toUtc().toIso8601String(),
+          'cityCode': CityService.instance.selectedCity.id,
           'page': '$page',
           'size': '100',
           'sort': 'startAt,asc',

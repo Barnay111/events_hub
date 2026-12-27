@@ -31,9 +31,26 @@ class _FeedScreenState extends State<FeedScreen> {
   bool _loading = true;
   bool _hasError = false;
 
+  /// Город, для которого загружена лента: сервер отдаёт события одного города.
+  String _loadedCity = CityService.instance.selectedCity.id;
+
   @override
   void initState() {
     super.initState();
+    CityService.instance.addListener(_onCityChanged);
+    _loadEvents();
+  }
+
+  @override
+  void dispose() {
+    CityService.instance.removeListener(_onCityChanged);
+    super.dispose();
+  }
+
+  void _onCityChanged() {
+    final city = CityService.instance.selectedCity.id;
+    if (city == _loadedCity) return;
+    _loadedCity = city;
     _loadEvents();
   }
 
