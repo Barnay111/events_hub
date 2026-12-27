@@ -57,7 +57,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(11),
                           child: Image.asset(
-                            'assets/images/jiyn_logo.jpg',
+                            'assets/images/tolqyn_logo.png',
                             fit: BoxFit.cover,
                           ),
                         ),
