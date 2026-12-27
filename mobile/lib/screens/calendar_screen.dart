@@ -671,14 +671,16 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         fontSize: 15,
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      event.organizerName,
-                      style: TextStyle(
-                        color: AppColors.textMuted,
-                        fontSize: 12,
+                    if (event.organizerName.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        event.organizerName,
+                        style: TextStyle(
+                          color: AppColors.textMuted,
+                          fontSize: 12,
+                        ),
                       ),
-                    ),
+                    ],
                     const SizedBox(height: 8),
                     Row(
                       children: [

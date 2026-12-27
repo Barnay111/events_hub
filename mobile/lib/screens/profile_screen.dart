@@ -63,16 +63,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                       ),
                       const SizedBox(width: 12),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'TOLQYN',
-                            style: TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1.5),
-                          ),
-                          const CitySelectorDropdown(),
-                        ],
-                      ),
+                      const CitySelectorDropdown(),
                       const Spacer(),
                       const LanguageSelectorDropdown(compact: true),
                     ],

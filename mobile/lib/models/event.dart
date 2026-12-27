@@ -37,6 +37,7 @@ class EventItem {
   final String description;
   /// Постер или обложка; пустая строка — картинки нет.
   final String imageUrl;
+  /// Название организации; пустая строка — организация не указана, строку организатора не показываем.
   final String organizerName;
   final String? organizationId; // null for events without an organization (and mock data)
   final String organizerRole;
@@ -203,7 +204,8 @@ class EventItem {
       title: json['title'] ?? '',
       description: json['description'] ?? '',
       imageUrl: json['imageUrl']?.toString() ?? '',
-      organizerName: organizerName ?? 'Tolqyn',
+      // без организации — пусто: не подставляем чужое имя
+      organizerName: organizerName ?? '',
       organizationId: organizationId,
       // only organizations that passed moderation can publish, so having one means it is verified
       isOrganizerVerified: json['isOrganizerVerified'] ?? organizationId != null,

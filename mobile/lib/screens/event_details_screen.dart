@@ -32,7 +32,9 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
     final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!ok) {
       messenger.showSnackBar(
-        SnackBar(content: Text(LocalizationService.instance.tr('link_open_error'))),
+        SnackBar(
+          content: Text(LocalizationService.instance.tr('link_open_error')),
+        ),
       );
     }
   }
@@ -56,7 +58,11 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
             children: [
               Text(
                 loc.tr('report_title'),
-                style: TextStyle(color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 6),
               Text(
@@ -64,11 +70,22 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                 style: TextStyle(color: AppColors.textMuted, fontSize: 13),
               ),
               const SizedBox(height: 8),
-              for (final key in ['report_fraud', 'report_false', 'report_offensive', 'report_other'])
+              for (final key in [
+                'report_fraud',
+                'report_false',
+                'report_offensive',
+                'report_other',
+              ])
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(loc.tr(key), style: TextStyle(color: AppColors.textPrimary)),
-                  trailing: Icon(Icons.chevron_right, color: AppColors.textMuted),
+                  title: Text(
+                    loc.tr(key),
+                    style: TextStyle(color: AppColors.textPrimary),
+                  ),
+                  trailing: Icon(
+                    Icons.chevron_right,
+                    color: AppColors.textMuted,
+                  ),
                   onTap: () => Navigator.pop(sheetContext, loc.tr(key)),
                 ),
             ],
@@ -79,7 +96,8 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
     if (reason == null || !mounted) return;
 
     final event = widget.event;
-    final details = 'Событие: ${event.title}\nID: ${event.id}\nОрганизатор: ${event.organizerName}\nПричина: $reason';
+    final details =
+        'Событие: ${event.title}\nID: ${event.id}\nОрганизатор: ${event.organizerName.isEmpty ? '—' : event.organizerName}\nПричина: $reason';
     final uri = Uri(
       scheme: 'mailto',
       path: ApiService.supportEmail,
@@ -105,7 +123,9 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
     if (!ok) {
       messenger.showSnackBar(
         SnackBar(
-          content: Text('${loc.tr('report_no_mail')}${ApiService.supportEmail}, WhatsApp ${ApiService.supportPhoneDisplay}'),
+          content: Text(
+            '${loc.tr('report_no_mail')}${ApiService.supportEmail}, WhatsApp ${ApiService.supportPhoneDisplay}',
+          ),
           duration: const Duration(seconds: 8),
         ),
       );
@@ -146,25 +166,6 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                   t.toLowerCase().contains('юмор') ||
                   t.toLowerCase().contains('қабырға'),
             );
-        final isSport =
-            event.categories.any(
-              (c) => c.contains('Спорт') || c.contains('Футбол'),
-            ) ||
-            event.tags.any(
-              (t) =>
-                  t.toLowerCase().contains('спорт') ||
-                  t.toLowerCase().contains('кайсар') ||
-                  t.toLowerCase().contains('кпл'),
-            );
-        final isGrant = event.categories.any(
-          (c) => c.contains('Грант') || c.contains('Бизнес'),
-        );
-        final isHackathon =
-            event.categories.any(
-              (c) => c.contains('IT') || c.contains('Хакатон'),
-            ) ||
-            event.tags.any((t) => t.toLowerCase().contains('хакатон'));
-
         return Scaffold(
           backgroundColor: AppColors.background,
           body: SafeArea(
@@ -271,7 +272,9 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                       ),
                                       const SizedBox(width: 6),
                                       Text(
-                                        loc.tr('status_reg_open'),
+                                        event.registrationDeadline != null
+                                            ? loc.tr('status_reg_open')
+                                            : event.daysLeft,
                                         style: const TextStyle(
                                           color: Colors.white,
                                           fontWeight: FontWeight.bold,
@@ -300,7 +303,9 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                             color: Colors.black.withValues(
                                               alpha: 0.6,
                                             ),
-                                            borderRadius: BorderRadius.circular(10),
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
                                           ),
                                           child: Semantics(
                                             label: loc.tr('report_event'),
@@ -426,115 +431,117 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
 
                         const SizedBox(height: 16),
 
-                        // Organizer Card — opens the organizer profile
-                        GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: () => _openOrganizer(event),
-                          child: Container(
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: AppColors.card,
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: AppColors.cardBorder),
-                            ),
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 44,
-                                  height: 44,
-                                  decoration: BoxDecoration(
-                                    color: AppColors.surface,
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(
-                                      color: AppColors.cardBorder,
+                        // Organizer Card — only for events of a real organization
+                        if (event.organizationId != null)
+                          GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => _openOrganizer(event),
+                            child: Container(
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                color: AppColors.card,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(color: AppColors.cardBorder),
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 44,
+                                    height: 44,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.surface,
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: AppColors.cardBorder,
+                                      ),
+                                    ),
+                                    child: Icon(
+                                      Icons.hub_outlined,
+                                      color: AppColors.primaryLight,
+                                      size: 24,
                                     ),
                                   ),
-                                  child: Icon(
-                                    Icons.hub_outlined,
-                                    color: AppColors.primaryLight,
-                                    size: 24,
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        event.organizerName,
-                                        style: TextStyle(
-                                          color: AppColors.textPrimary,
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 14,
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          event.organizerName,
+                                          style: TextStyle(
+                                            color: AppColors.textPrimary,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 14,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
                                         ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                      if (event.isOrganizerVerified) ...[
-                                        const SizedBox(height: 2),
-                                        Row(
-                                          children: [
-                                            Icon(
-                                              Icons.check_circle,
-                                              color: AppColors.emerald,
-                                              size: 14,
-                                            ),
-                                            const SizedBox(width: 4),
-                                            Expanded(
-                                              child: Text(
-                                                loc.tr('organizer_verified'),
-                                                style: TextStyle(
-                                                  color: AppColors.emerald,
-                                                  fontSize: 11,
-                                                  fontWeight: FontWeight.w500,
-                                                ),
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
+                                        if (event.isOrganizerVerified) ...[
+                                          const SizedBox(height: 2),
+                                          Row(
+                                            children: [
+                                              Icon(
+                                                Icons.check_circle,
+                                                color: AppColors.emerald,
+                                                size: 14,
                                               ),
-                                            ),
-                                          ],
+                                              const SizedBox(width: 4),
+                                              Expanded(
+                                                child: Text(
+                                                  loc.tr('organizer_verified'),
+                                                  style: TextStyle(
+                                                    color: AppColors.emerald,
+                                                    fontSize: 11,
+                                                    fontWeight: FontWeight.w500,
+                                                  ),
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 8,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.surface,
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: AppColors.cardBorder,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Text(
+                                          loc.tr('organizer_profile'),
+                                          style: TextStyle(
+                                            color: AppColors.textPrimary,
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Icon(
+                                          Icons.arrow_forward,
+                                          color: AppColors.textPrimary,
+                                          size: 14,
                                         ),
                                       ],
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 8,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.surface,
-                                    borderRadius: BorderRadius.circular(10),
-                                    border: Border.all(
-                                      color: AppColors.cardBorder,
                                     ),
                                   ),
-                                  child: Row(
-                                    children: [
-                                      Text(
-                                        loc.tr('organizer_profile'),
-                                        style: TextStyle(
-                                          color: AppColors.textPrimary,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Icon(
-                                        Icons.arrow_forward,
-                                        color: AppColors.textPrimary,
-                                        size: 14,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
-                        ),
 
                         if (event.performers.isNotEmpty) ...[
                           const SizedBox(height: 20),
@@ -557,9 +564,9 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
 
                         const SizedBox(height: 20),
 
-                        // Section Title: КЛЮЧЕВЫЕ УСЛОВИЯ
+                        // Only facts the event actually has: no invented halls, door times or rules.
                         Text(
-                          'КЛЮЧЕВЫЕ УСЛОВИЯ',
+                          loc.tr('details_key_info'),
                           style: TextStyle(
                             color: AppColors.textMuted,
                             fontSize: 12,
@@ -568,8 +575,6 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                           ),
                         ),
                         const SizedBox(height: 10),
-
-                        // 2x2 Grid Conditions
                         GridView.count(
                           crossAxisCount: 2,
                           shrinkWrap: true,
@@ -580,400 +585,70 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                           children: [
                             _buildConditionCard(
                               icon: Icons.calendar_month_outlined,
-                              title: 'Даты проведения',
+                              title: loc.tr('details_date'),
                               value: event.dates,
-                              subtitle: isHackathon
-                                  ? '2 дня хакатона'
-                                  : (isConcert
-                                        ? 'Шоу-программа'
-                                        : (isStandup
-                                              ? '90 минут сольника'
-                                              : (isSport
-                                                    ? '120 минут матча'
-                                                    : 'Главный зал'))),
+                              subtitle: event.time,
                             ),
                             _buildConditionCard(
                               icon: Icons.access_time,
-                              title: (isConcert || isSport || isStandup)
-                                  ? 'Время начала'
-                                  : 'Дедлайн заявок',
-                              value: (isConcert || isSport || isStandup)
-                                  ? event.time
-                                  : event.deadline,
-                              subtitle: (isConcert || isSport || isStandup)
-                                  ? 'Открытие дверей 18:30'
-                                  : event.registrationCountdown,
+                              title: loc.tr('details_when'),
+                              value: event.daysLeft,
+                              subtitle: event.format,
                               subtitleColor: AppColors.emerald,
                             ),
                             _buildConditionCard(
-                              icon: event.hasPrizes || isHackathon
-                                  ? Icons.emoji_events_outlined
-                                  : ((isConcert || isSport || isStandup)
-                                        ? Icons.confirmation_number_outlined
-                                        : Icons.monetization_on_outlined),
-                              title: event.hasPrizes || isHackathon
-                                  ? 'Призовой фонд'
-                                  : ((isConcert || isSport || isStandup)
-                                        ? 'Билеты'
-                                        : 'Стоимость'),
-                              value:
-                                  event.hasPrizes && event.prizePool.isNotEmpty
-                                  ? event.prizePool
-                                  : ((isConcert || isSport || isStandup)
-                                        ? event.price
-                                        : (event.isFree
-                                              ? 'Бесплатно'
-                                              : event.price)),
-                              subtitle:
-                                  event.hasPrizes && event.prizePool.isNotEmpty
-                                  ? 'Награды участникам'
-                                  : ((isConcert || isSport || isStandup)
-                                        ? 'Вход по билетам'
-                                        : (event.isFree
-                                              ? 'Свободный вход'
-                                              : 'Регистрация')),
+                              icon: Icons.confirmation_number_outlined,
+                              title: loc.tr('details_price'),
+                              value: event.price,
+                              subtitle: event.isFree
+                                  ? loc.tr('details_free_entry')
+                                  : loc.tr('details_price_from'),
                             ),
-                            _buildConditionCard(
-                              icon: (isConcert || isSport || isStandup)
-                                  ? Icons.qr_code_scanner
-                                  : Icons.verified_user_outlined,
-                              title: (isConcert || isSport || isStandup)
-                                  ? 'Вход на событие'
-                                  : 'Сертификаты',
-                              value: isStandup
-                                  ? 'По билетам (12+)'
-                                  : ((isConcert || isSport)
-                                        ? 'По билетам (0+)'
-                                        : (event.hasCertificate
-                                              ? 'Официальный'
-                                              : 'Участие')),
-                              subtitle: (isConcert || isSport || isStandup)
-                                  ? 'Контроль на входе'
-                                  : (event.hasCertificate
-                                        ? 'Всем участникам'
-                                        : 'Подтверждение'),
-                            ),
+                            if (event.registrationDeadline != null)
+                              _buildConditionCard(
+                                icon: Icons.event_available_outlined,
+                                title: loc.tr('details_reg_until'),
+                                value: event.deadline,
+                                subtitle: event.registrationCountdown,
+                                subtitleColor: AppColors.emerald,
+                              ),
+                            if (event.hasPrizes && event.prizePool.isNotEmpty)
+                              _buildConditionCard(
+                                icon: Icons.emoji_events_outlined,
+                                title: loc.tr('details_prizes'),
+                                value: event.prizePool,
+                                subtitle: '',
+                              ),
+                            if (event.hasCertificate)
+                              _buildConditionCard(
+                                icon: Icons.verified_user_outlined,
+                                title: loc.tr('details_certificate'),
+                                value: loc.tr('details_certificate_yes'),
+                                subtitle: '',
+                              ),
                           ],
                         ),
 
-                        const SizedBox(height: 20),
-
-                        // Section Title: МЕСТО ПРОВЕДЕНИЯ
-                        Text(
-                          'МЕСТО ПРОВЕДЕНИЯ',
-                          style: TextStyle(
-                            color: AppColors.textMuted,
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1.1,
+                        if (event.location.trim().isNotEmpty) ...[
+                          const SizedBox(height: 20),
+                          Text(
+                            loc.tr('details_venue'),
+                            style: TextStyle(
+                              color: AppColors.textMuted,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 1.1,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 10),
-
-                        // Styled Map Widget Preview
-                        Container(
-                          height: 180,
-                          decoration: BoxDecoration(
-                            color: AppColors.card,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: AppColors.cardBorder),
-                          ),
-                          child: Stack(
-                            children: [
-                              // Map background placeholder
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(16),
-                                child: Image.network(
-                                  'https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=800',
-                                  width: double.infinity,
-                                  height: 180,
-                                  fit: BoxFit.cover,
-                                ),
-                              ),
-                              Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(16),
-                                  color: Colors.black.withValues(alpha: 0.35),
-                                ),
-                              ),
-                              // Map Marker Chip
-                              Center(
-                                child: Container(
-                                  margin: const EdgeInsets.symmetric(
-                                    horizontal: 20,
-                                  ),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 8,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.surface.withValues(
-                                      alpha: 0.95,
-                                    ),
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(
-                                      color: AppColors.primaryLight,
-                                    ),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        Icons.business_center_outlined,
-                                        color: AppColors.primaryLight,
-                                        size: 16,
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Flexible(
-                                        child: Text(
-                                          event.location,
-                                          style: TextStyle(
-                                            color: AppColors.textPrimary,
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 12,
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              // Bottom Location Bar inside Map
-                              Positioned(
-                                bottom: 12,
-                                left: 12,
-                                right: 12,
-                                child: Container(
-                                  padding: const EdgeInsets.all(10),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.card.withValues(
-                                      alpha: 0.95,
-                                    ),
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              event.organizerName,
-                                              style: TextStyle(
-                                                color: AppColors.textPrimary,
-                                                fontWeight: FontWeight.bold,
-                                                fontSize: 13,
-                                              ),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                            Text(
-                                              event.location,
-                                              style: TextStyle(
-                                                color: AppColors.textSecondary,
-                                                fontSize: 11,
-                                              ),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 10,
-                                          vertical: 6,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.surface,
-                                          borderRadius: BorderRadius.circular(
-                                            8,
-                                          ),
-                                          border: Border.all(
-                                            color: AppColors.cardBorder,
-                                          ),
-                                        ),
-                                        child: Row(
-                                          children: [
-                                            Text(
-                                              '2GIS',
-                                              style: TextStyle(
-                                                color: AppColors.textPrimary,
-                                                fontSize: 11,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                            ),
-                                            const SizedBox(width: 4),
-                                            Icon(
-                                              Icons.open_in_new,
-                                              color: AppColors.textPrimary,
-                                              size: 12,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                          const SizedBox(height: 10),
+                          _buildVenueCard(event, loc),
+                        ],
 
                         const SizedBox(height: 20),
-
-                        // Section Title: ИНФОРМАЦИЯ И РЕГЛАМЕНТ
-                        Text(
-                          'ИНФОРМАЦИЯ И РЕГЛАМЕНТ',
-                          style: TextStyle(
-                            color: AppColors.textMuted,
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1.1,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-
                         _buildInfoCard(
-                          icon: isStandup
-                              ? Icons.sentiment_very_satisfied_outlined
-                              : (isSport
-                                    ? Icons.sports_soccer_outlined
-                                    : Icons.lightbulb_outline),
-                          title: isStandup
-                              ? 'О СТЕНДАП-КОНЦЕРТЕ'
-                              : (isSport
-                                    ? 'О СПОРТИВНОМ МАТЧЕ'
-                                    : (isConcert
-                                          ? 'О КОНЦЕРТЕ'
-                                          : (isGrant
-                                                ? 'О ГРАНТОВОЙ ПРОГРАММЕ'
-                                                : (isHackathon
-                                                      ? 'О ХАКАТОНЕ'
-                                                      : 'О МЕРОПРИЯТИИ')))),
+                          icon: Icons.info_outline,
+                          title: loc.tr('details_about'),
                           content: event.description,
-                        ),
-
-                        const SizedBox(height: 10),
-
-                        _buildInfoCard(
-                          icon: (isConcert || isSport || isStandup)
-                              ? Icons.rule_sharp
-                              : Icons.groups_outlined,
-                          title: isStandup
-                              ? 'ПРАВИЛА И ПОСЕЩЕНИЕ'
-                              : (isSport
-                                    ? 'ПРАВИЛА И ПОСЕЩЕНИЕ АРЕНЫ'
-                                    : (isConcert
-                                          ? 'ПРАВИЛА И ПОСЕЩЕНИЕ'
-                                          : (isGrant
-                                                ? 'КРИТЕРИИ ОТБОРА'
-                                                : (isHackathon
-                                                      ? 'ТРЕБОВАНИЯ К УЧАСТНИКАМ'
-                                                      : 'УСЛОВИЯ УЧАСТИЯ')))),
-                          content: isStandup
-                              ? 'Вход по электронным или распечатанным билетам. Возрастное ограничение: 12+. Запись и видеосъемка во время выступления ограничены.'
-                              : (isSport
-                                    ? 'Вход по электронным или распечатанным билетам. Возрастное ограничение: 0+. Детям до 5 лет вход бесплатный без предоставления отдельного места. Рекомендуется прийти за 45 минут до начала матча.'
-                                    : (isConcert
-                                          ? 'Вход по электронным или распечатанным билетам. Рекомендуется прийти за 30 минут до начала концерта. На территории комплекса работает гардероб.'
-                                          : (isGrant
-                                                ? 'Заявки принимаются от зарегистрированных ИП, ТОО и стартап-проектов Кызылординской области. Обязательно наличие презентации и финансовой модели.'
-                                                : (isHackathon
-                                                      ? 'Команды от 2 до 5 человек. Приглашаются студенты, frontend/backend разработчики, data-аналитики и молодые IT-специалисты в возрасте от 16 до 35 лет.'
-                                                      : 'Мероприятие открыто для всех жителей и гостей города Кызылорда. Предварительная регистрация доступна в приложении.')))),
-                        ),
-
-                        const SizedBox(height: 10),
-
-                        _buildInfoCard(
-                          icon: isStandup
-                              ? Icons.mic_external_on_outlined
-                              : (isSport
-                                    ? Icons.emoji_events_outlined
-                                    : (isConcert
-                                          ? Icons.music_note_outlined
-                                          : Icons.work_outline)),
-                          title: isStandup
-                              ? 'АВТОРСКАЯ ПРОГРАММА «ҚАБЫРҒА»'
-                              : (isSport
-                                    ? 'ПРЕМЬЕР-ЛИГА КАЗАХСТАНА (КПЛ)'
-                                    : (isConcert
-                                          ? 'ПРОГРАММА ВЕЧЕРА'
-                                          : (isGrant
-                                                ? 'ПРОЦЕСС РАССМОТРЕНИЯ'
-                                                : (isHackathon
-                                                      ? 'ФОРМАТ ПРОВЕДЕНИЯ'
-                                                      : 'ОРГАНИЗАЦИОННЫЕ ДЕТАЛИ')))),
-                          content: isStandup
-                              ? 'Сольный стендап-концерт Жансая Мұратбекқызы «Қабырға» — өмірлік қызықты оқиғалар, шынайы әзілдер мен ерекше комедиялық атмосфера.'
-                              : (isSport
-                                    ? 'Центральный матч тура между ФК «Кайсар» и ФК «Ордабасы» на домашней Кайсар Арене. Жарқын ойын мен шынайы эмоцияның куәсі болыңыз!'
-                                    : (isConcert
-                                          ? 'Живой звук, исполнение золотых хитов и новых композиций, световое представление, а также автограф-сессия с Кайратом Нуртасом после концерта.'
-                                          : (isGrant
-                                                ? '1 этап: Фильтрация заявок и проверка документов. 2 этап: Защита проектов перед экспертной комиссией. 3 этап: Подписание договоров гранта.'
-                                                : (isHackathon
-                                                      ? '48 часов непрерывного коддинга, менторские сессии с экспертами индустрии и финальный очный питчинг перед жюри инвесторов.'
-                                                      : 'Все необходимые информационные материалы и инструкции будут отправлены участникам после подтверждения регистрации.')))),
-                        ),
-
-                        const SizedBox(height: 10),
-
-                        // Source Link Card
-                        Container(
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: AppColors.card,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: AppColors.cardBorder),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                children: [
-                                  Icon(
-                                    Icons.link,
-                                    color: AppColors.textMuted,
-                                    size: 16,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    'Источник: kyzylorda-hub.kz',
-                                    style: TextStyle(
-                                      color: AppColors.textSecondary,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              Row(
-                                children: [
-                                  Text(
-                                    'Перейти',
-                                    style: TextStyle(
-                                      color: AppColors.primaryLight,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Icon(
-                                    Icons.north_east,
-                                    color: AppColors.primaryLight,
-                                    size: 14,
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
                         ),
 
                         const SizedBox(height: 30),
@@ -1008,16 +683,22 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                             children: [
                               Icon(
                                 Icons.circle,
-                                color: event.isOpenRegistration ? AppColors.emerald : AppColors.textMuted,
+                                color: event.isOpenRegistration
+                                    ? AppColors.emerald
+                                    : AppColors.textMuted,
                                 size: 8,
                               ),
                               const SizedBox(width: 4),
                               Text(
-                                event.isOpenRegistration
+                                event.registrationDeadline == null
+                                    ? event.daysLeft
+                                    : event.isOpenRegistration
                                     ? loc.tr('status_reg_open')
                                     : loc.tr('status_reg_closed'),
                                 style: TextStyle(
-                                  color: event.isOpenRegistration ? AppColors.emerald : AppColors.textMuted,
+                                  color: event.isOpenRegistration
+                                      ? AppColors.emerald
+                                      : AppColors.textMuted,
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -1029,12 +710,18 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                       const SizedBox(width: 16),
                       Expanded(
                         child: GestureDetector(
-                          onTap: ctaDisabled ? null : () => _openRegistration(registrationUri),
+                          onTap: ctaDisabled
+                              ? null
+                              : () => _openRegistration(registrationUri),
                           child: Container(
                             height: 50,
                             decoration: BoxDecoration(
-                              gradient: ctaDisabled ? null : AppColors.primaryGradient,
-                              color: ctaDisabled ? AppColors.cardElevated : null,
+                              gradient: ctaDisabled
+                                  ? null
+                                  : AppColors.primaryGradient,
+                              color: ctaDisabled
+                                  ? AppColors.cardElevated
+                                  : null,
                               borderRadius: BorderRadius.circular(14),
                               border: ctaDisabled
                                   ? Border.all(color: AppColors.cardBorder)
@@ -1048,14 +735,16 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                     registrationClosed
                                         ? loc.tr('status_reg_closed')
                                         : registrationUri == null
-                                            ? loc.tr('cta_no_link')
-                                            : event.isFree
-                                                ? loc.tr('cta_apply')
-                                                : loc.tr('cta_buy_ticket'),
+                                        ? loc.tr('cta_no_link')
+                                        : event.isFree
+                                        ? loc.tr('cta_apply')
+                                        : loc.tr('cta_buy_ticket'),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
-                                      color: ctaDisabled ? AppColors.textMuted : Colors.white,
+                                      color: ctaDisabled
+                                          ? AppColors.textMuted
+                                          : Colors.white,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 13,
                                     ),
@@ -1066,9 +755,11 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                   registrationClosed
                                       ? Icons.lock_outline
                                       : registrationUri == null
-                                          ? Icons.link_off
-                                          : Icons.north_east,
-                                  color: ctaDisabled ? AppColors.textMuted : Colors.white,
+                                      ? Icons.link_off
+                                      : Icons.north_east,
+                                  color: ctaDisabled
+                                      ? AppColors.textMuted
+                                      : Colors.white,
                                   size: 16,
                                 ),
                               ],
@@ -1149,11 +840,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                 fontWeight: FontWeight.w600,
               ),
             ),
-            Icon(
-              Icons.chevron_right,
-              color: AppColors.primaryLight,
-              size: 18,
-            ),
+            Icon(Icons.chevron_right, color: AppColors.primaryLight, size: 18),
           ],
         ),
       ),
@@ -1212,6 +899,98 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
+        ],
+      ),
+    );
+  }
+
+  /// Адрес и кнопка «Открыть в 2ГИС» (поиск по городу и адресу).
+  Widget _buildVenueCard(EventItem event, LocalizationService loc) {
+    final query = '${event.city}, ${event.location}';
+    final mapUri = Uri.parse(
+      'https://2gis.kz/search/${Uri.encodeComponent(query)}',
+    );
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.cardBorder),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(
+              Icons.location_on_outlined,
+              color: AppColors.primaryLight,
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  event.location,
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  event.city,
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (event.format != 'Онлайн') ...[
+            const SizedBox(width: 8),
+            GestureDetector(
+              onTap: () => _openRegistration(mapUri),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppColors.cardBorder),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      loc.tr('details_open_map'),
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Icon(
+                      Icons.open_in_new,
+                      color: AppColors.textPrimary,
+                      size: 12,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
