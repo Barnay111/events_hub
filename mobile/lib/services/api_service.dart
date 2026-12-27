@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../models/event.dart';
-import '../models/organization.dart';
 import 'localization_service.dart';
 
 class ApiService {
@@ -113,46 +112,5 @@ class ApiService {
       page++;
     }
     return result;
-  }
-
-  /// Public profile of a verified organization. Throws on network/HTTP errors (404 for unverified ones).
-  Future<OrganizationProfile> fetchOrganization(String id) async {
-    final response = await http
-        .get(Uri.parse('$baseUrl/organizations/$id'), headers: _headers)
-        .timeout(const Duration(seconds: 10));
-    if (response.statusCode != 200) {
-      throw Exception('GET /organizations/$id failed: ${response.statusCode}');
-    }
-    final data =
-        json.decode(utf8.decode(response.bodyBytes))['data']
-            as Map<String, dynamic>;
-    return OrganizationProfile.fromJson(data);
-  }
-
-  /// Published events of the organization that have not ended yet, soonest first.
-  Future<List<EventItem>> fetchOrganizationEvents(String organizationId) async {
-    final uri = Uri.parse('$baseUrl/events').replace(
-      queryParameters: {
-        'organizationId': organizationId,
-        'activeFrom': DateTime.now().toUtc().toIso8601String(),
-        'size': '50',
-        'sort': 'startAt,asc',
-      },
-    );
-    final response = await http
-        .get(uri, headers: _headers)
-        .timeout(const Duration(seconds: 10));
-    if (response.statusCode != 200) {
-      throw Exception(
-        'GET /events?organizationId failed: ${response.statusCode}',
-      );
-    }
-    final data =
-        json.decode(utf8.decode(response.bodyBytes))['data']
-            as Map<String, dynamic>?;
-    final content = data?['content'] as List<dynamic>? ?? const [];
-    return content
-        .map((item) => EventItem.fromJson(item as Map<String, dynamic>))
-        .toList();
   }
 }

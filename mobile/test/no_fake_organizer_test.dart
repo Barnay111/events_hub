@@ -52,7 +52,7 @@ void main() {
     expect(find.text('Гуси-лебеди похитили детей.'), findsOneWidget);
   });
 
-  testWidgets('a real organization is still shown', (tester) async {
+  testWidgets('organizers and maps are not shown for now', (tester) async {
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(2400, 6000);
     tester.view.devicePixelRatio = 3;
@@ -61,6 +61,10 @@ void main() {
     final event = _film(extra: {'organizationName': 'ФК «Кайсар»', 'organizationId': 'o1'});
     await tester.pumpWidget(MaterialApp(home: EventDetailsScreen(event: event, onBack: () {})));
     await tester.pump();
-    expect(find.text('ФК «Кайсар»'), findsOneWidget);
+    expect(find.text('ФК «Кайсар»'), findsNothing);
+    expect(find.textContaining('2ГИС'), findsNothing);
+    expect(find.textContaining('2GIS'), findsNothing);
+    // the address itself stays
+    expect(find.text('Left Cinema, Левый берег, строение 7'), findsOneWidget);
   });
 }

@@ -577,17 +577,6 @@ class _FeedScreenState extends State<FeedScreen> {
                                                     height: 1.25,
                                                   ),
                                                 ),
-                                                if (event.organizerName.isNotEmpty) ...[
-                                                  const SizedBox(height: 4),
-                                                  Text(
-                                                    event.organizerName,
-                                                    style: TextStyle(
-                                                      color:
-                                                          AppColors.textMuted,
-                                                      fontSize: 12,
-                                                    ),
-                                                  ),
-                                                ],
                                               ],
                                             ),
                                           ),
@@ -838,18 +827,6 @@ class _FeedScreenState extends State<FeedScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (event.organizerName.isNotEmpty) ...[
-                      Text(
-                        event.organizerName.toUpperCase(),
-                        style: TextStyle(
-                          color: AppColors.textMuted,
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1.1,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                    ],
                     Text(
                       event.title,
                       style: TextStyle(

@@ -131,10 +131,6 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                                   ),
                                   const SizedBox(height: 8),
                                   Text(event.title, style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 16)),
-                                  if (event.organizerName.isNotEmpty) ...[
-                                    const SizedBox(height: 4),
-                                    Text(event.organizerName, style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
-                                  ],
                                   const SizedBox(height: 10),
                                   Row(
                                     children: [

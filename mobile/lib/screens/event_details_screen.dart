@@ -9,7 +9,6 @@ import '../widgets/event_poster.dart';
 import '../widgets/favorite_button.dart';
 import '../widgets/language_selector.dart';
 import '../widgets/performer_sheet.dart';
-import 'organizer_screen.dart';
 
 class EventDetailsScreen extends StatefulWidget {
   final EventItem event;
@@ -97,7 +96,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
 
     final event = widget.event;
     final details =
-        'Событие: ${event.title}\nID: ${event.id}\nОрганизатор: ${event.organizerName.isEmpty ? '—' : event.organizerName}\nПричина: $reason';
+        'Событие: ${event.title}\nID: ${event.id}\nПричина: $reason';
     final uri = Uri(
       scheme: 'mailto',
       path: ApiService.supportEmail,
@@ -429,120 +428,6 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                           ),
                         ),
 
-                        const SizedBox(height: 16),
-
-                        // Organizer Card — only for events of a real organization
-                        if (event.organizationId != null)
-                          GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () => _openOrganizer(event),
-                            child: Container(
-                              padding: const EdgeInsets.all(14),
-                              decoration: BoxDecoration(
-                                color: AppColors.card,
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: AppColors.cardBorder),
-                              ),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    width: 44,
-                                    height: 44,
-                                    decoration: BoxDecoration(
-                                      color: AppColors.surface,
-                                      borderRadius: BorderRadius.circular(12),
-                                      border: Border.all(
-                                        color: AppColors.cardBorder,
-                                      ),
-                                    ),
-                                    child: Icon(
-                                      Icons.hub_outlined,
-                                      color: AppColors.primaryLight,
-                                      size: 24,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          event.organizerName,
-                                          style: TextStyle(
-                                            color: AppColors.textPrimary,
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 14,
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                        if (event.isOrganizerVerified) ...[
-                                          const SizedBox(height: 2),
-                                          Row(
-                                            children: [
-                                              Icon(
-                                                Icons.check_circle,
-                                                color: AppColors.emerald,
-                                                size: 14,
-                                              ),
-                                              const SizedBox(width: 4),
-                                              Expanded(
-                                                child: Text(
-                                                  loc.tr('organizer_verified'),
-                                                  style: TextStyle(
-                                                    color: AppColors.emerald,
-                                                    fontSize: 11,
-                                                    fontWeight: FontWeight.w500,
-                                                  ),
-                                                  maxLines: 1,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ],
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 8,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.surface,
-                                      borderRadius: BorderRadius.circular(10),
-                                      border: Border.all(
-                                        color: AppColors.cardBorder,
-                                      ),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Text(
-                                          loc.tr('organizer_profile'),
-                                          style: TextStyle(
-                                            color: AppColors.textPrimary,
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 4),
-                                        Icon(
-                                          Icons.arrow_forward,
-                                          color: AppColors.textPrimary,
-                                          size: 14,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-
                         if (event.performers.isNotEmpty) ...[
                           const SizedBox(height: 20),
                           Text(
@@ -778,17 +663,6 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
     );
   }
 
-  void _openOrganizer(EventItem event) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => OrganizerScreen(
-          organizationId: event.organizationId,
-          organizerName: event.organizerName,
-        ),
-      ),
-    );
-  }
-
   Widget _buildPerformerCard(Performer performer, LocalizationService loc) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -904,12 +778,8 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
     );
   }
 
-  /// Адрес и кнопка «Открыть в 2ГИС» (поиск по городу и адресу).
+  /// Адрес места проведения (карты пока не показываем).
   Widget _buildVenueCard(EventItem event, LocalizationService loc) {
-    final query = '${event.city}, ${event.location}';
-    final mapUri = Uri.parse(
-      'https://2gis.kz/search/${Uri.encodeComponent(query)}',
-    );
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -955,42 +825,6 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
               ],
             ),
           ),
-          if (event.format != 'Онлайн') ...[
-            const SizedBox(width: 8),
-            GestureDetector(
-              onTap: () => _openRegistration(mapUri),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.cardBorder),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      loc.tr('details_open_map'),
-                      style: TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Icon(
-                      Icons.open_in_new,
-                      color: AppColors.textPrimary,
-                      size: 12,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
         ],
       ),
     );
