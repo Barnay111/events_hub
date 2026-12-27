@@ -58,7 +58,7 @@ Future<void> showPerformerSheet(BuildContext context, Performer performer) {
         maxChildSize: 0.9,
         builder: (_, scrollController) => ListView(
           controller: scrollController,
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+          padding: EdgeInsets.fromLTRB(20, 12, 20, 28 + MediaQuery.of(sheetContext).viewPadding.bottom),
           children: [
             Center(
               child: Container(

@@ -209,7 +209,7 @@ class _CityPickerSheetState extends State<CityPickerSheet> {
                   : ListView.builder(
                       physics: const BouncingScrollPhysics(),
                       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      padding: EdgeInsets.fromLTRB(16, 0, 16, keyboard > 0 ? 8 : media.viewPadding.bottom + 8),
                       itemCount: cities.length,
                       itemBuilder: (context, index) {
                         final city = cities[index];
