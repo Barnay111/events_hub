@@ -11,7 +11,10 @@ import '../widgets/language_selector.dart';
 /// Настройки приложения. Аккаунта в мобильном приложении нет: город, язык
 /// и избранное хранятся на устройстве.
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
+  /// Opens the Favorites tab; the card is not tappable when null.
+  final VoidCallback? onOpenFavorites;
+
+  const ProfileScreen({super.key, this.onOpenFavorites});
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -77,12 +80,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
               const SizedBox(height: 16),
 
-              // Saved events counter
-              _buildStatCard(
-                icon: Icons.bookmark_outline,
-                value: '${FavoritesService.instance.count}',
-                label: loc.tr('stat_saved'),
-              ),
+              // Favorites shortcut
+              _buildFavoritesCard(loc, FavoritesService.instance.count),
 
               const SizedBox(height: 20),
 
@@ -261,29 +260,90 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  Widget _buildStatCard({
-    required IconData icon,
-    Color? iconColor,
-    required String value,
-    required String label,
-  }) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.card,
+  Widget _buildFavoritesCard(LocalizationService loc, int count) {
+    final subtitle = count == 0 ? loc.tr('fav_card_empty') : savedEventsLabel(count, loc.currentLanguage);
+    return Material(
+      color: AppColors.card,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        key: const Key('favorites_card'),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, color: (iconColor ?? AppColors.primaryLight), size: 20),
-          const SizedBox(height: 8),
-          Text(value, style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 20)),
-          const SizedBox(height: 2),
-          Text(label, style: TextStyle(color: AppColors.textMuted, fontSize: 10)),
-        ],
+        onTap: widget.onOpenFavorites,
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.cardBorder),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [AppColors.primary, AppColors.primaryLight],
+                  ),
+                  boxShadow: [
+                    BoxShadow(color: AppColors.primary.withValues(alpha: 0.3), blurRadius: 10, offset: const Offset(0, 3)),
+                  ],
+                ),
+                child: Icon(count == 0 ? Icons.bookmark_outline : Icons.bookmark, color: Colors.white, size: 22),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(loc.tr('fav_card_title'),
+                        style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600, fontSize: 15)),
+                    const SizedBox(height: 3),
+                    Text(subtitle,
+                        style: TextStyle(color: AppColors.textMuted, fontSize: 12.5, height: 1.3)),
+                  ],
+                ),
+              ),
+              if (count > 0) ...[
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text('$count',
+                      style: TextStyle(color: AppColors.primaryLight, fontWeight: FontWeight.bold, fontSize: 13)),
+                ),
+              ],
+              if (widget.onOpenFavorites != null) ...[
+                const SizedBox(width: 6),
+                Icon(Icons.chevron_right, color: AppColors.textMuted, size: 22),
+              ],
+            ],
+          ),
+        ),
       ),
     );
+  }
+}
+
+/// "3 события" / "3 іс-шара" / "3 events" for the favorites card.
+String savedEventsLabel(int n, String lang) {
+  switch (lang.toLowerCase()) {
+    case 'kk':
+      return '$n іс-шара сақталды';
+    case 'en':
+      return n == 1 ? '1 saved event' : '$n saved events';
+    default:
+      final mod10 = n % 10, mod100 = n % 100;
+      final word = (mod10 == 1 && mod100 != 11)
+          ? 'событие'
+          : (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14))
+              ? 'события'
+              : 'событий';
+      return 'Сохранено: $n $word';
   }
 }

@@ -53,7 +53,7 @@ class _MainLayoutState extends State<MainLayout> {
       FeedScreen(onEventSelected: _navigateToDetails),
       CalendarScreen(onEventSelected: _navigateToDetails),
       FavoritesScreen(onEventSelected: _navigateToDetails),
-      const ProfileScreen(),
+      ProfileScreen(onOpenFavorites: () => setState(() => _currentIndex = 2)),
     ];
 
     return AnimatedBuilder(
