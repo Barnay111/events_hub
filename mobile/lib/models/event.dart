@@ -43,6 +43,8 @@ class EventItem {
   final String organizerRole;
   final bool isOrganizerVerified;
   final String city;
+  /// Server city code (e.g. 'kyzylorda'); empty for old saved events.
+  final String cityCode;
   final String location;
   final String format; // 'Офлайн', 'Онлайн', 'Гибрид'
   // Текстовые подписи — только запасной вариант для событий без startAt.
@@ -82,6 +84,7 @@ class EventItem {
     this.organizerRole = 'Организатор',
     this.isOrganizerVerified = true,
     required this.city,
+    this.cityCode = '',
     required this.location,
     required this.format,
     this._dates = '',
@@ -175,8 +178,10 @@ class EventItem {
 
   factory EventItem.fromJson(Map<String, dynamic> json) {
     String cityName = 'Кызылорда';
+    var cityCode = (json['cityCode'] ?? '').toString();
     if (json['city'] is Map) {
       cityName = json['city']['name'] ?? 'Кызылорда';
+      cityCode = (json['city']['code'] ?? cityCode).toString();
     } else if (json['cityName'] != null) {
       cityName = json['cityName'].toString();
     }
@@ -210,6 +215,7 @@ class EventItem {
       // only organizations that passed moderation can publish, so having one means it is verified
       isOrganizerVerified: json['isOrganizerVerified'] ?? organizationId != null,
       city: cityName,
+      cityCode: cityCode,
       location: json['location'] ?? 'IT Park Kyzylorda, ул. Айтеке би, 28',
       format: formatStr,
       dates: json['dates']?.toString() ?? '',
@@ -253,6 +259,7 @@ class EventItem {
         'organizationId': organizationId,
         'isOrganizerVerified': isOrganizerVerified,
         'cityName': city,
+        'cityCode': cityCode,
         'location': location,
         'format': format,
         'dates': _dates,

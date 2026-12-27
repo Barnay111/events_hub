@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'screens/main_layout.dart';
+import 'services/city_service.dart';
 import 'services/clock_service.dart';
 import 'services/favorites_service.dart';
 import 'services/theme_service.dart';
@@ -14,6 +15,7 @@ Future<void> main() async {
   await ThemeService.instance.load();
   ClockService.instance.start();
   await FavoritesService.instance.load();
+  await CityService.instance.load();
   runApp(const EventHubApp());
 }
 

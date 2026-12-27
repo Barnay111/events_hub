@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/event.dart';
+import '../services/city_service.dart';
 import '../services/localization_service.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
@@ -71,7 +72,8 @@ class _FeedScreenState extends State<FeedScreen> {
   }
 
   List<EventItem> get filteredEvents {
-    final upcoming = _events.where((event) => !event.hasEnded).toList()
+    final city = CityService.instance;
+    final upcoming = _events.where((event) => !event.hasEnded && city.isInSelectedCity(event)).toList()
       ..sort((a, b) {
         if (a.startAt == null) return 1;
         if (b.startAt == null) return -1;
@@ -105,7 +107,7 @@ class _FeedScreenState extends State<FeedScreen> {
   @override
   Widget build(BuildContext meContext) {
     return AnimatedBuilder(
-      animation: LocalizationService.instance,
+      animation: Listenable.merge([LocalizationService.instance, CityService.instance]),
       builder: (context, _) {
         final loc = LocalizationService.instance;
 

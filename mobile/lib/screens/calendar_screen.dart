@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/event.dart';
+import '../services/city_service.dart';
 import '../services/localization_service.dart';
 import '../services/api_service.dart';
 import '../services/clock_service.dart';
@@ -118,7 +119,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   List<EventItem> _getEventsForDate(DateTime date) =>
-      _eventsByDay[DateUtils.dateOnly(date)] ?? [];
+      (_eventsByDay[DateUtils.dateOnly(date)] ?? [])
+          .where(CityService.instance.isInSelectedCity)
+          .toList();
 
   bool _isSameDay(DateTime a, DateTime b) {
     return a.year == b.year && a.month == b.month && a.day == b.day;
@@ -277,7 +280,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: LocalizationService.instance,
+      animation: Listenable.merge([LocalizationService.instance, CityService.instance]),
       builder: (context, _) {
         final loc = LocalizationService.instance;
         final dayEvents = _getEventsForDate(selectedDate);
